@@ -4,6 +4,8 @@ Ce dossier fournit le shim signé de Rocky Linux 16.1-2.el10, son MokManager et
 le certificat public **GLF-OS TEST ONLY Secure Boot**. Aucun secret n’est inclus.
 Les binaires proviennent du même RPM officiel, verrouillé par SHA-256 dans
 `pkgs/rocky-shim/default.nix`, et sont copiés sans modification.
+Le RPM est récupéré dans les archives Rocky 10.2, avec le dépôt Rocky 10 en
+secours ; les deux sources sont soumises à la même empreinte.
 
 ## Construire ou télécharger
 
@@ -78,4 +80,4 @@ extraction des métadonnées SBAT, copies identiques des binaires et lecture du
 certificat DER. La confiance du firmware, les révocations et l’enrôlement effectif
 restent à tester sur la machine cible.
 
-Source : [paquet officiel Rocky Linux](https://download.rockylinux.org/pub/rocky/10.2/BaseOS/x86_64/os/Packages/s/shim-x64-16.1-2.el10.x86_64.rpm).
+Source : [paquet officiel Rocky Linux archivé](https://dl.rockylinux.org/vault/rocky/10.2/BaseOS/x86_64/os/Packages/s/shim-x64-16.1-2.el10.x86_64.rpm).

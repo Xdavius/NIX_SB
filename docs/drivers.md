@@ -58,7 +58,7 @@ modules externes à ajouter au bundle de certificats. Leur activation reste côt
 système (par exemple le firmware du dongle Xbox fourni par hardware.xone).
 
 Chaque variante publiée possède son entrée dans `pkgs/drivers/nvidia/version.json` :
-`default` conserve NVIDIA 615.71.09 et `latest` utilise NVIDIA 615.78.08.
+`default` et `latest` utilisent NVIDIA 615.78.08.
 Les versions et leurs cinq hashes sont choisis manuellement pour chaque entrée
 et appliqués via `nvidiaPackages.mkDriver`.
 L’entrée `"upstream-latest": { "package": "latest" }` du même JSON référence

@@ -15,7 +15,7 @@ le catalogue de confiance et les outils de signature Secure Boot.
   plus `upstream-latest` réservé aux tests de régression.
 - `flake.lock` : fichier local/CI temporaire, ignore par Git ; les versions viennent des channels GLF-OS.
 - `pkgs/drivers/catalogue.json` : dix drivers approuvés, dont xonedo, xpad-noone et openrazer.
-- `pkgs/drivers/nvidia/version.json` : versions NVIDIA et hashes distincts pour `default` et `latest`, choisis manuellement.
+- `pkgs/drivers/nvidia/version.json` : versions NVIDIA et hashes définis pour `default` et `latest`, choisis manuellement.
   L’entrée `upstream-latest` référence `nvidiaPackages.latest` du channel résolu, sans hashes locaux.
 - `pkgs/drivers/hid-fanatecff` et `new-lg4ff` : vos définitions désormais maintenues ici.
 - `pkgs/kernel` : sélection du noyau et production de son image enrichie des certificats.
@@ -55,7 +55,7 @@ Appliquer avec `glf-update`, puis redémarrer. Pour revenir à `default`, rempla
 
 | Option      | Famille du noyau | Version NVIDIA définie dans NIX_SB |
 | ----------- | ---------------- | ---------------------------------- |
-| `"default"` | Linux 6.18       | 615.71.09                          |
+| `"default"` | Linux 6.18       | 615.78.08                          |
 | `"latest"`  | Linux 7.3        | 615.78.08                          |
 
 Le choix sélectionne ensemble le noyau signé et ses pilotes de la même publication.
