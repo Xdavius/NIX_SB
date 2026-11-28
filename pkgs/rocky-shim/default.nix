@@ -4,7 +4,11 @@ stdenvNoCC.mkDerivation {
   pname = "rocky-shim-signed";
   version = "16.1-2.el10";
   src = fetchurl {
-    url = "https://download.rockylinux.org/pub/rocky/10.2/BaseOS/x86_64/os/Packages/s/shim-x64-16.1-2.el10.x86_64.rpm";
+    # Une version mineure quitte pub/rocky lors de son archivage.
+    urls = [
+      "https://dl.rockylinux.org/vault/rocky/10.2/BaseOS/x86_64/os/Packages/s/shim-x64-16.1-2.el10.x86_64.rpm"
+      "https://download.rockylinux.org/pub/rocky/10/BaseOS/x86_64/os/Packages/s/shim-x64-16.1-2.el10.x86_64.rpm"
+    ];
     hash = "sha256-o/GGgXqlzDaHsaNdKicjK79/HVONtGShPWymL4r+xeI=";
   };
   nativeBuildInputs = [ libarchive sbsigntool binutils ];
