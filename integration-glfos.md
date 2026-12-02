@@ -440,9 +440,9 @@ Les choix Windows, récupération et autres disques sont conservés. Toutes les
 
 NIX_SB publie deux variantes dans une même release testing. `default` conserve
 la famille de `pkgs/kernel/kernel.json` (`linuxPackages_6_18`) ; `latest` utilise
-`linuxPackages_7_2` fourni par le même nixpkgs GLF. La variante publiée `latest`
-est temporairement figée sur la famille 7.2 pour éviter la régression de
-compilation NVIDIA avec 7.3. Ses versions correctives suivent le channel.
+`linuxPackages_7_3` fourni par le même nixpkgs GLF. Les versions correctives
+des noyaux suivent le channel. Les deux variantes utilisent NVIDIA 620.85.02,
+avec les mêmes cinq hashes définis dans `pkgs/drivers/nvidia/version.json`.
 
 Le futur sélecteur GLF-OS doit fournir le choix au packageSet entier :
 

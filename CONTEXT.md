@@ -465,3 +465,17 @@ rétention réussis ; actionlint, shellcheck et git diff --check réussis.
 La publication simulée vérifie l’upload des deux variantes avant promotion et
 l’absence d’appel API si une archive manque. Aucun appel de publication réel
 ni usage d’une clé de production pendant cette refonte.
+
+## 2026-12-02 — NVIDIA 620 pour les deux variantes publiées
+
+Les entrées `default` et `latest` de `pkgs/drivers/nvidia/version.json` sont
+alignées sur NVIDIA 620.85.02, avec les mêmes cinq hashes : x86_64, aarch64,
+modules open, settings et persistenced. `upstream-latest` suit le channel.
+Le README et les guides pilotes, usage, CI et intégration reflètent ces pins ;
+le guide d’intégration référence Linux 7.3 pour `latest`, conformément au JSON.
+Les mentions de NVIDIA 615 dans les comptes rendus précédents décrivent
+les validations historiques, pas les pins actuels.
+
+Validation de cette mise à jour : les cinq tests de `test_kernel_variant.py`
+passent et `git diff --check` réussit. Aucune compilation complète ni validation
+sur GPU de NVIDIA 620.85.02 effectuée pendant cette mise à jour.
