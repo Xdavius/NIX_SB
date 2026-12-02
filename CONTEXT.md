@@ -479,3 +479,15 @@ les validations historiques, pas les pins actuels.
 Validation de cette mise à jour : les cinq tests de `test_kernel_variant.py`
 passent et `git diff --check` réussit. Aucune compilation complète ni validation
 sur GPU de NVIDIA 620.85.02 effectuée pendant cette mise à jour.
+
+## 2026-12-02 — restauration des sources Rocky shim dans la MR NVIDIA
+
+La correction shim du commit `38268a1`, présente sur la branche
+`fix/nvidia-default-615-shim-source`, était absente de la branche NVIDIA 620.
+Sa partie shim est reprise : archive officielle Rocky 10.2 en priorité et dépôt
+Rocky 10 en secours, avec le même RPM 16.1-2.el10 et la même empreinte SHA-256.
+Le téléchargement de l’archive a confirmé cette empreinte ; le lien source
+et le comportement de secours sont documentés dans `docs/ENROLLMENT.md`.
+La commande `nix build` du paquet corrigé réussit avec le nixpkgs local ;
+les sorties présentes dans le store peuvent être réutilisées. Les rapports
+de signatures PE de shim et MokManager sont présents. `git diff --check` réussit.
