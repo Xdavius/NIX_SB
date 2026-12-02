@@ -1,5 +1,10 @@
 # Validation réelle — 22 octobre 2026
 
+Ce compte rendu décrit les versions testées à cette date, dont NVIDIA 615.71.09.
+Les pins actuels `default` et `latest` utilisent NVIDIA 620.85.02. Pour cette mise
+à jour, les cinq tests de sélection des variantes passent ; la compilation complète
+et le chargement sur GPU restent à valider.
+
 ## Résultats
 
 - Build Nix réussi : noyau enrichi Linux 6.18.57, huit drivers du catalogue,

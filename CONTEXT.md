@@ -465,3 +465,29 @@ rétention réussis ; actionlint, shellcheck et git diff --check réussis.
 La publication simulée vérifie l’upload des deux variantes avant promotion et
 l’absence d’appel API si une archive manque. Aucun appel de publication réel
 ni usage d’une clé de production pendant cette refonte.
+
+## 2026-12-02 — NVIDIA 620 pour les deux variantes publiées
+
+Les entrées `default` et `latest` de `pkgs/drivers/nvidia/version.json` sont
+alignées sur NVIDIA 620.85.02, avec les mêmes cinq hashes : x86_64, aarch64,
+modules open, settings et persistenced. `upstream-latest` suit le channel.
+Le README et les guides pilotes, usage, CI et intégration reflètent ces pins ;
+le guide d’intégration référence Linux 7.3 pour `latest`, conformément au JSON.
+Les mentions de NVIDIA 615 dans les comptes rendus précédents décrivent
+les validations historiques, pas les pins actuels.
+
+Validation de cette mise à jour : les cinq tests de `test_kernel_variant.py`
+passent et `git diff --check` réussit. Aucune compilation complète ni validation
+sur GPU de NVIDIA 620.85.02 effectuée pendant cette mise à jour.
+
+## 2026-12-02 — restauration des sources Rocky shim dans la MR NVIDIA
+
+La correction shim du commit `38268a1`, présente sur la branche
+`fix/nvidia-default-615-shim-source`, était absente de la branche NVIDIA 620.
+Sa partie shim est reprise : archive officielle Rocky 10.2 en priorité et dépôt
+Rocky 10 en secours, avec le même RPM 16.1-2.el10 et la même empreinte SHA-256.
+Le téléchargement de l’archive a confirmé cette empreinte ; le lien source
+et le comportement de secours sont documentés dans `docs/ENROLLMENT.md`.
+La commande `nix build` du paquet corrigé réussit avec le nixpkgs local ;
+les sorties présentes dans le store peuvent être réutilisées. Les rapports
+de signatures PE de shim et MokManager sont présents. `git diff --check` réussit.

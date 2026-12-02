@@ -138,7 +138,7 @@ la rétention globale de sept releases. Le suivi upstream reste indépendant.
 ## Sélection NVIDIA par variante
 
 `default` et `latest` utilisent chacun leur entrée de `pkgs/drivers/nvidia/version.json`
-(version et hashes choisis manuellement) ;
+(version et hashes choisis manuellement), toutes deux alignées sur NVIDIA 620.85.02 ;
 `upstream-latest` utilise `kernelPackages.nvidiaPackages.latest` du channel
 résolu. Le lock commun fixe aussi cette version NVIDIA : aucun téléchargement
 d'un nouveau Nixpkgs n'est nécessaire entre validation, build et signature.
