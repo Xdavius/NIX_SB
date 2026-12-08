@@ -1,10 +1,10 @@
 {
   "current": {
-    "default": "linuxPackages_6_18",
+    "default": "linuxPackages_7_3",
     "latest": "linuxPackages_7_3"
   },
   "testing": {
-    "default": "linuxPackages_6_18",
+    "default": "linuxPackages_7_3",
     "latest": "linuxPackages_latest"
   }
 }

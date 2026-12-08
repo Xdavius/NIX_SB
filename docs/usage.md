@@ -3,8 +3,8 @@
 ## Choisir le noyau dans NIX_SB
 
 `pkgs/kernel/kernel.json` définit deux variantes par canal. Le profil stable
-`current` utilise Linux 6.18 pour `default` et Linux 7.3 pour `latest`.
-Le profil `testing` garde Linux 6.18 pour `default` et suit
+`current` utilise Linux 7.3 pour `default` et `latest`.
+Le profil `testing` utilise Linux 7.3 pour `default` et suit
 `linuxPackages_latest` pour `latest`. Le patchlevel exact dépend du nixpkgs
 fourni par le channel GLF-OS. Le noyau choisi doit prendre en charge kmodigest
 et rebuildImage.

@@ -85,8 +85,8 @@ nouveautes des channels.
 
 ## Suivi du vrai dernier noyau
 
-`current/default` et `current/latest` utilisent les familles Linux 6.18 et 7.3.
-`testing/default` conserve Linux 6.18, tandis que `testing/latest` suit
+`current/default` et `current/latest` utilisent la famille Linux 7.3.
+`testing/default` utilise aussi Linux 7.3, tandis que `testing/latest` suit
 `linuxPackages_latest`. Les quatre builds alimentent la release commune.
 
 Le workflow de diagnostic `kernel-regressions.yml` construit aussi

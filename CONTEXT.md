@@ -515,3 +515,7 @@ ses propres entrées fixes (Linux 6.18 et NVIDIA 620.85.02). Testing/latest
 reprend l'ancien upstream-latest pour le noyau et NVIDIA du channel. Le lock
 local résout testing/latest vers Linux 7.3.7 et NVIDIA 620.73.04. L'évaluation
 des quatre combinaisons et du contrat de paquets a réussi.
+
+Les variantes default de main (current) et testing passent à Linux 7.3.
+Current/latest reste sur la même famille et testing/latest suit toujours
+linuxPackages_latest. Les pins NVIDIA sont inchangés.

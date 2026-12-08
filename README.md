@@ -51,13 +51,13 @@ Appliquer avec `glf-update`, puis redémarrer. Pour revenir à `default`, rempla
 
 | Canal | Variante | Famille du noyau | NVIDIA |
 | --- | --- | --- | --- |
-| Stable (`current`) | `default` | Linux 6.18 | 620.85.02 |
+| Stable (`current`) | `default` | Linux 7.3 | 620.85.02 |
 | Stable (`current`) | `latest` | Linux 7.3 | 620.85.02 |
-| `testing` | `default` | Linux 6.18 | 620.85.02 |
+| `testing` | `default` | Linux 7.3 | 620.85.02 |
 | `testing` | `latest` | `linuxPackages_latest` | `nvidiaPackages.latest` |
 
 Le choix sélectionne ensemble le noyau signé et ses pilotes pour le canal
-GLF-OS installé. Les correctifs des familles Linux 6.18 et 7.3 suivent le
+GLF-OS installé. Les correctifs de Linux 7.3 suivent le
 nixpkgs du canal correspondant.
 
 ## Vérifications légères

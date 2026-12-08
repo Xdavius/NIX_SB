@@ -14,7 +14,6 @@ class KernelVariantTests(unittest.TestCase):
             kernelVariant = VARIANT;
             channelProfile = PROFILE;
             pkgs = {
-              linuxPackages_6_18 = { kernel = "stable"; rebuildImage = true; };
               linuxPackages_7_3 = { kernel = "7.3"; rebuildImage = true; };
               linuxPackages_latest = { kernel = "upstream"; rebuildImage = true; };
             };
@@ -25,8 +24,8 @@ class KernelVariantTests(unittest.TestCase):
 
     def test_selection(self):
         for profile, variant, expected in [
-            ('current', 'default', 'stable'), ('current', 'latest', '7.3'),
-            ('testing', 'default', 'stable'), ('testing', 'latest', 'upstream'),
+            ('current', 'default', '7.3'), ('current', 'latest', '7.3'),
+            ('testing', 'default', '7.3'), ('testing', 'latest', 'upstream'),
         ]:
             result = self.evaluate(variant, profile)
             self.assertEqual(result.returncode, 0, result.stderr)

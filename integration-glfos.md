@@ -39,9 +39,9 @@ Chaque release publique contient :
 
 | Variante | Archive | Descripteur à épingler | Métadonnées |
 | --- | --- | --- | --- |
-| Stable `default` (6.18) | `glf-secureboot-default.tar.gz` | `release-default.json` | `build-default.json` |
+| Stable `default` (7.3) | `glf-secureboot-default.tar.gz` | `release-default.json` | `build-default.json` |
 | Stable `latest` (7.3) | `glf-secureboot-latest.tar.gz` | `release-latest.json` | `build-latest.json` |
-| Testing `default` (6.18) | `glf-secureboot-testing-default.tar.gz` | `release-testing-default.json` | `build-testing-default.json` |
+| Testing `default` (7.3) | `glf-secureboot-testing-default.tar.gz` | `release-testing-default.json` | `build-testing-default.json` |
 | Testing `latest` (amont) | `glf-secureboot-testing-latest.tar.gz` | `release-testing-latest.json` | `build-testing-latest.json` |
 
 Chaque archive contient son noyau signé, systemd-boot, rEFInd, shim, MokManager,
@@ -428,8 +428,8 @@ Les choix Windows, récupération et autres disques sont conservés. Toutes les
 ## Choix entre le noyau par défaut et latest
 
 La release commune regroupe deux variantes par profil. Le stable utilise
-Linux 6.18 et 7.3, tous deux avec NVIDIA 620.85.02. `testing/default` épingle
-la famille Linux 6.18 et NVIDIA 620.85.02. `testing/latest` suit
+Linux 7.3 et NVIDIA 620.85.02 pour ses deux variantes. `testing/default` épingle
+la famille Linux 7.3 et NVIDIA 620.85.02. `testing/latest` suit
 `linuxPackages_latest` et `nvidiaPackages.latest` du nixpkgs testing.
 
 Le futur sélecteur GLF-OS doit fournir le choix au packageSet entier :
