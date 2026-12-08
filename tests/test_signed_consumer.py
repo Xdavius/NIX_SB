@@ -60,6 +60,16 @@ class SignedConsumer(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('assertion', result.stderr)
 
+    def test_other_channel_profile_rejected(self):
+        expression = self.expression.replace(
+            'inherit runCommand kernel;',
+            'inherit runCommand kernel; channelProfile = "current";')
+        result = subprocess.run(
+            ['nix-instantiate', '--eval', '--strict', '--json', '--expr', expression],
+            capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('assertion', result.stderr)
+
     def test_consumer_does_not_require_catalogue_build(self):
         r = self.result
         self.assertIn(r['driverDrv'], r['kernelContext'])

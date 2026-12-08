@@ -6,8 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from ci.channels import channel_info
-from ci.release_tag import release_tag
+from ci.release_tag import release_channels, release_tag
 from ci.release_bundle import REQUIRED_ASSETS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +19,9 @@ class ReleaseNeededTests(unittest.TestCase):
             (work / 'ci').symlink_to(ROOT / 'ci', target_is_directory=True)
             lock = {'root': 'root', 'nodes': {
                 'root': {'inputs': {
+                    'glf-channels': 'channel',
+                    'nixpkgs': ['glf-channels', 'nixpkgs'],
+                    'nixpkgs-unstable': ['glf-channels', 'nixpkgs-unstable'],
                     'testing-channels': 'channel',
                     'testing-nixpkgs': ['testing-channels', 'nixpkgs'],
                     'testing-nixpkgs-unstable': ['testing-channels', 'nixpkgs-unstable'],
@@ -37,25 +39,21 @@ class ReleaseNeededTests(unittest.TestCase):
             output = work / 'output'
             env = {**os.environ, 'PATH': str(work) + ':' + os.environ['PATH'],
                    'GITHUB_REPOSITORY': 'fixture/repo', 'GITHUB_REF_NAME': 'Rising',
-                   'GITHUB_SHA': 'c' * 40, 'GLF_CHANNEL': 'testing', 'GITHUB_OUTPUT': str(output)}
-            for variant in ('default', 'latest'):
-                env['GLF_KERNEL_VARIANT'] = variant
-                tag = release_tag({'profile': 'testing', 'branch': 'Rising',
-                                   'commit': 'c' * 40, 'kernelVariant': variant,
-                                   'channels': channel_info(lock, 'testing')})
-                assets = [{'name': name} for name in REQUIRED_ASSETS]
-                cases = [([], 'true'),
-                         ([{'tag_name': tag, 'draft': False, 'assets': assets}], 'false'),
-                         ([{'tag_name': tag, 'draft': True}], 'true'),
-                         ([{'tag_name': tag + '-old', 'draft': False}], 'true')]
-                for releases, needed in cases:
-                    with self.subTest(variant=variant, releases=releases):
-                        output.write_text('')
-                        (work / 'releases.json').write_text(json.dumps([releases]))
-                        result = subprocess.run(['bash', str(ROOT / 'ci/release-needed.sh')],
-                                                cwd=work, env=env, capture_output=True, text=True)
-                        self.assertEqual(result.returncode, 0, result.stderr)
-                        self.assertEqual(output.read_text(), f'needed={needed}\n')
+                   'GITHUB_SHA': 'c' * 40, 'GITHUB_OUTPUT': str(output)}
+            tag = release_tag('Rising', 'c' * 40, release_channels(lock))
+            assets = [{'name': name} for name in REQUIRED_ASSETS]
+            cases = [([], 'true'),
+                     ([{'tag_name': tag, 'draft': False, 'assets': assets}], 'false'),
+                     ([{'tag_name': tag, 'draft': True}], 'true'),
+                     ([{'tag_name': tag + '-old', 'draft': False}], 'true')]
+            for releases, needed in cases:
+                with self.subTest(releases=releases):
+                    output.write_text('')
+                    (work / 'releases.json').write_text(json.dumps([releases]))
+                    result = subprocess.run(['bash', str(ROOT / 'ci/release-needed.sh')],
+                                            cwd=work, env=env, capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(output.read_text(), f'needed={needed}\n')
             # A public release missing one archive must never count as complete.
             output.write_text('')
             (work / 'releases.json').write_text(json.dumps([[{

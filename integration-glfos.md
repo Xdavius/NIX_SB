@@ -39,19 +39,20 @@ Chaque release publique contient :
 
 | Variante | Archive | Descripteur à épingler | Métadonnées |
 | --- | --- | --- | --- |
-| `default` (6.18) | `glf-secureboot-default.tar.gz` | `release-default.json` | `build-default.json` |
-| `latest` (7.2) | `glf-secureboot-latest.tar.gz` | `release-latest.json` | `build-latest.json` |
+| Stable `default` (7.3) | `glf-secureboot-default.tar.gz` | `release-default.json` | `build-default.json` |
+| Stable `latest` (7.3) | `glf-secureboot-latest.tar.gz` | `release-latest.json` | `build-latest.json` |
+| Testing `default` (7.3) | `glf-secureboot-testing-default.tar.gz` | `release-testing-default.json` | `build-testing-default.json` |
+| Testing `latest` (amont) | `glf-secureboot-testing-latest.tar.gz` | `release-testing-latest.json` | `build-testing-latest.json` |
 
 Chaque archive contient son noyau signé, systemd-boot, rEFInd, shim, MokManager,
 le certificat GLF PEM/DER, les certificats des modules et les manifestes.
 Chaque descripteur porte l'URL de son archive, `archiveHash`, le hash NAR,
 la variante, le profil, la branche et le commit (format v2).
-Les deux noyaux partagent le même commit et exactement les mêmes pins channels.
-La release n'est rendue publique et marquée « Latest » qu'après les deux builds,
-les deux signatures et l'upload des six fichiers. Aucune release partielle.
+Les quatre archives partagent le commit NIX_SB et le lock des deux channels.
+La release est rendue publique et marquée « Latest » après les quatre builds,
+les quatre signatures et l’upload des douze fichiers.
 
-Le tag contient le profil, le hash du nom de branche, le commit complet et
-l’empreinte des revisions du channel. La publication
+Le tag encode la branche, le commit et les pins des deux channels. La publication
 refuse de remplacer une release existante. Le descripteur et son hash sont à
 approuver dans GLF-OS ; ne pas récupérer implicitement une URL `latest` à chaque
 évaluation. Apres chaque publication reussie, seules les 7 dernieres releases Secure Boot
@@ -77,9 +78,9 @@ inputs.nix-sb-source = {
 ```
 
 Le lock qui résout la sous-flake `glf-apps` fixe le commit source. Après publication,
-choisir `release-default.json` ou `release-latest.json`, puis versionner ce
+choisir le descripteur du profil et de la variante dans le tableau, puis versionner ce
 descripteur sous le nom local `release.json` dans `modules/glf-apps/secureboot/release.json` et
-épingler le même commit que `release.json.commit`. Les revisions exactes des channels utilisees sont disponibles dans `build-default.json` ou `build-latest.json`
+épingler le même commit que `release.json.commit`. Les revisions exactes des channels utilisees sont disponibles dans le manifeste `build-*.json` associé
 et le lock temporaire inclus dans l’archive de la release.
 
 Dans l’overlay existant de `glf-apps`, ajouter les attributs suivants en rendant
@@ -135,31 +136,20 @@ usages vers ces références communes.
 
 | Version GLF-OS | Dépôt channels | Publication à utiliser |
 | --- | --- | --- |
-| Actuelle | `glf-os-channels` | `release.json` avec `profile = "current"` |
-| Testing | `testing-channels` | `release.json` avec `profile = "testing"` |
+| Actuelle | `glf-os-channels` | `release-default.json` ou `release-latest.json` |
+| Testing | `testing-channels` | `release-testing-default.json` ou `release-testing-latest.json` |
 
 Les noms Git vérifiés sont `glf-os-channels.git` et `testing-channels.git`,
 sous le groupe Framagit channels-glfos. Chacun fournit son couple nixpkgs et
 nixpkgs-unstable. Testing n’est donc pas un synonyme de nixpkgs-unstable.
 
 Les deux profils ont leurs propres paquets, artefacts et releases.
-Temporairement, seule la CI testing est exécutée et requise pour fusionner :
-current est signalé indisponible et ne produit aucun artefact ni release. Dans GLF-OS, conserver les
-channels correspondant à la variante installée et choisir le descripteur du
-même profil dans glf-apps. Le commit source NIX_SB peut être commun aux deux,
-mais les publications signées ne sont pas interchangeables.
+Les contrôles CI couvrent les deux profils. Le profil stable `current` suit
+la branche `main` de `glf-os-channels`. Pour chaque version de GLF-OS, utiliser
+les pins du channel correspondant et le descripteur du même profil dans
+`glf-apps`. Les manifestes de publication enregistrent les révisions résolues.
+Voir [les commandes CI par profil](docs/CI.md).
 
-La CI utilise le nixpkgs de chaque profil pour noyau, pilotes et chargeur.
-Les derniers pins documentés avant le passage aux channels mouvants étaient :
-
-- current : channels `dc9d3bd`, nixpkgs `26f4107`, unstable `55bfb4d` ;
-- testing : channels `dbb24ff`, nixpkgs `02c087f`, unstable `9fbb54b`.
-
-Le profil current reste bloqué : ses deux pins fournissent 6.18.56 sans
-rebuildImage. Le socle testing fournit 6.18.57 avec rebuildImage et son évaluation
-réussit. Une mise à jour du channel actuel ou un rétroportage reste nécessaire
-pour sa publication ; la CI n’utilise pas testing à sa place. Aucun dépôt
-channels n’a été modifié. Voir [les commandes CI par profil](docs/CI.md).
 
 `sb.signed.bundle` télécharge l’archive compressée par `archiveHash` fixe,
 la décompresse dans une dérivation normale et vérifie les signatures
@@ -298,7 +288,7 @@ ce qui conserve sa version lors d’un retour arrière.
 
 ## 4. Raccordement à glf-update
 
-La publication NIX_SB marque explicitement la nouvelle release « Latest » une
+La publication NIX_SB marque la release commune « Latest » une
 fois tous ses fichiers téléversés. Si ce statut pointe encore vers une ancienne
 release, la correction se fait côté publication NIX_SB. Pour les postes déjà
 intégrés, il suffit ensuite de lancer `glf-update` ; aucun changement manuel de
@@ -372,16 +362,15 @@ préparer le support de production GLF-OS.
 
 NIX_SB surveille les deux channels chaque jour a 05:23 UTC via
 `secureboot-release.yml`. Les revisions des channels sont resolues au lancement, sans lock
-versionne dans NIX_SB. Un changement testing declenche automatiquement les
+versionne dans NIX_SB. Un changement de channel déclenche automatiquement les
 controles, la construction et la publication, sans PR. Le lock temporaire est
 conserve dans l’archive de la release.
-La surveillance ne reactive pas current et ne modifie pas les locks GLF-OS.
 Voir [la configuration et les conditions d'activation](docs/CI.md#channels-mouvants-sans-lock-versionne).
 
 Pour chaque version GLF-OS : branche NIX_SB protégée et autorisée dans
 l’environnement de signature. Publier après la CI, puis mettre à jour ensemble
 les révisions de channels, le commit source résolu pour `glf-apps` et le
-descripteur `release-default.json` ou `release-latest.json`. Aucun poste ne déclenche de
+descripteur `release-*.json` qui correspond au profil et à la variante. Aucun poste ne déclenche de
 signature. Les anciens descripteurs restent utilisables tant que leurs releases
 et les sources Nix restent disponibles.
 
@@ -438,17 +427,17 @@ Les choix Windows, récupération et autres disques sont conservés. Toutes les
 
 ## Choix entre le noyau par défaut et latest
 
-NIX_SB publie deux variantes dans une même release testing. `default` conserve
-la famille de `pkgs/kernel/kernel.json` (`linuxPackages_6_18`) ; `latest` utilise
-`linuxPackages_7_3` fourni par le même nixpkgs GLF. Les versions correctives
-des noyaux suivent le channel. Les deux variantes utilisent NVIDIA 620.85.02,
-avec les mêmes cinq hashes définis dans `pkgs/drivers/nvidia/version.json`.
+La release commune regroupe deux variantes par profil. Le stable utilise
+Linux 7.3 et NVIDIA 620.85.02 pour ses deux variantes. `testing/default` épingle
+la famille Linux 7.3 et NVIDIA 620.85.02. `testing/latest` suit
+`linuxPackages_latest` et `nvidiaPackages.latest` du nixpkgs testing.
 
 Le futur sélecteur GLF-OS doit fournir le choix au packageSet entier :
 
 ```nix
 sb = pkgs.callPackage sourceNixSb {
   kernelVariant = "latest"; # ou "default", valeur par défaut
+  channelProfile = "current"; # ou "testing" selon le canal GLF-OS
   signedReleaseFile = ./secureboot-release-latest.json;
 };
 ```
@@ -456,7 +445,8 @@ sb = pkgs.callPackage sourceNixSb {
 Le descripteur doit correspondre à la variante choisie dans la release commune, avec le
 même profil et les mêmes pins channels. Les nouvelles releases indiquent
 `kernelVariant` dans leur descripteur et leur manifeste ; le consommateur
-refuse une variante incompatible. Les anciens descripteurs sans ce champ
+refuse un profil explicite ou une variante incompatible. Si `channelProfile`
+est omis, il reprend le profil du descripteur signé. Les anciens descripteurs sans ce champ
 restent associés à `default`.
 
 Utiliser `sb.kernelPackages` pour le noyau de base et tous les drivers,
@@ -465,19 +455,15 @@ l'autre variante. Le module multiboot reçoit ce même packageSet ; `glf-update`
 reste responsable de l'installation de la génération construite.
 Aucun sélecteur GLF-OS n'est ajouté par ce dépôt.
 
-Sorties internes : `testing-kernel` et `testing-latest-kernel`, avec leurs
-certificats, drivers et contrôles respectifs. Pour les scripts CI, utiliser
-`GLF_CHANNEL=testing GLF_KERNEL_VARIANT=latest`. Les deux variantes sont
-obligatoires dans la CI ; current reste explicitement indisponible.
-Le tag commun porte le préfixe `secureboot-testing-bundle-` ;
-la rétention conserve sept releases au total, chacune avec les deux variantes.
+Sorties internes du profil stable : `kernel` et `latest-kernel`. Les sorties
+testing portent le préfixe `testing-`. Pour les scripts CI, choisir
+`GLF_CHANNEL=current` ou `GLF_CHANNEL=testing`, et `GLF_KERNEL_VARIANT=latest`
+pour la seconde variante. Le tag commun porte le préfixe
+`secureboot-bundle-`. Les descripteurs testing sont `release-testing-default.json`
+et `release-testing-latest.json`. La rétention conserve sept releases au total.
 Les anciens tags et descripteurs restent utilisables tant que leurs releases
 sont conservées ; leurs fichiers ne sont pas remplacés.
 
 
-Le vrai `linuxPackages_latest` est suivi par `upstream-latest` dans le même
-fichier JSON. Le workflow séparé `kernel-regressions.yml` construit le noyau
-et tous les drivers chaque jour, sur demande et lors des changements concernés.
-Son résultat et ses logs permettent de repérer les régressions et leur correction.
-Il n'est pas requis par `validate` et ne bloque pas la release commune des deux variantes.
-Cette variante n'a ni release signée ni descripteur à sélectionner dans GLF-OS.
+Le workflow de diagnostic `kernel-regressions.yml` conserve les logs de
+compilation de `testing/latest`.

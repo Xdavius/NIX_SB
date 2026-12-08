@@ -2,13 +2,12 @@
 
 ## Choisir le noyau dans NIX_SB
 
-`pkgs/kernel/kernel.json` contient les variantes `default` (`linuxPackages_6_18`)
-et `latest` (`linuxPackages_7_3`) publiées, ainsi que `upstream-latest`
-(`linuxPackages_latest`) réservé à la détection des régressions. Changer la valeur d’une variante
-pour choisir une autre famille disponible dans le nixpkgs du dépôt. Le patchlevel
-exact dépend du nixpkgs fourni par les channels GLF-OS. La CI NIX_SB doit
-reprendre cette révision. Son lock interne ne définit pas les versions GLF-OS.
-Le noyau choisi doit prendre en charge kmodigest et rebuildImage.
+`pkgs/kernel/kernel.json` définit deux variantes par canal. Le profil stable
+`current` utilise Linux 7.3 pour `default` et `latest`.
+Le profil `testing` utilise Linux 7.3 pour `default` et suit
+`linuxPackages_latest` pour `latest`. Le patchlevel exact dépend du nixpkgs
+fourni par le channel GLF-OS. Le noyau choisi doit prendre en charge kmodigest
+et rebuildImage.
 
 ## Consommer l’ensemble
 
@@ -31,8 +30,10 @@ Pour GLF-OS, référencer NIX_SB comme source `flake = false` dans la sous-flake
 Les modules utilisent `pkgs.glf-kernel-center` ; ils n’importent pas la flake NIX_SB.
 `channels-glfos` reste responsable de nixpkgs et nixpkgs-unstable par version.
 L’import ne télécharge pas un autre nixpkgs et ne lit pas le lock NIX_SB.
-Voir [l’intégration glf-apps](../integration-glfos.md) et la limite actuelle
-de compatibilité : les pins actuels des channels ne fournissent pas rebuildImage.
+Avec un descripteur signé, son champ `profile` détermine le canal par défaut.
+Pour choisir explicitement un canal, passer `channelProfile = "current"` ou
+`channelProfile = "testing"`. Sans descripteur, l’import choisit `current` par défaut.
+Voir [l’intégration glf-apps](../integration-glfos.md).
 
 `sb.kernelPackages.kernel` est le noyau de base pour l’initrd et les modules.
 `sb.kernel` est uniquement son image enrichie, à comparer au noyau signé de la publication.
@@ -49,10 +50,9 @@ paquets de drivers. Les sorties uki et enrollment restent des artefacts de test.
 ## NVIDIA
 
 NIX_SB expose `sb.nvidia` (paquet complet) et `sb.drivers.nvidia-open` (modules).
-Les entrées `default` et `latest` de `pkgs/drivers/nvidia/version.json`
-sont alignées sur NVIDIA 620.85.02 avec les mêmes cinq hashes, choisis manuellement.
-Pour `upstream-latest`,
-le pilote suit `kernelPackages.nvidiaPackages.latest` du channel résolu.
+Les entrées du stable et `testing/default` épinglent NVIDIA 620.85.02 avec
+les cinq hashes dans `pkgs/drivers/nvidia/version.json`. `testing/latest`
+utilise `kernelPackages.nvidiaPackages.latest` du nixpkgs testing.
 Le consommateur utilise `hardware.nvidia.package = sb.nvidia;` et
 `hardware.nvidia.open = true;` lorsque NVIDIA est activé. Il conserve la gestion
 matérielle de PRIME, des services et de l’énergie. Cet exemple ne modifie pas GLF-OS.

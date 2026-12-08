@@ -1,9 +1,11 @@
-{ pkgs, catalogueFile ? ./pkgs/drivers/catalogue.json, signedReleaseFile ? null, kernelVariant ? "default" }:
+{ pkgs, catalogueFile ? ./pkgs/drivers/catalogue.json, signedReleaseFile ? null, kernelVariant ? "default"
+, channelProfile ? (if signedReleaseFile == null then "current"
+    else (builtins.fromJSON (builtins.readFile signedReleaseFile)).profile) }:
 let
   inherit (pkgs) callPackage;
-  kernelPackages = import ./pkgs/kernel/select.nix { inherit pkgs kernelVariant; };
+  kernelPackages = import ./pkgs/kernel/select.nix { inherit pkgs channelProfile kernelVariant; };
   drivers = builtins.removeAttrs (callPackage ./pkgs/drivers {
-    inherit kernelPackages catalogueFile kernelVariant;
+    inherit kernelPackages catalogueFile channelProfile kernelVariant;
   }) [ "override" "overrideDerivation" ];
   modulesTree = callPackage ./pkgs/modules-tree {
     inherit kernelPackages;
@@ -12,7 +14,7 @@ let
   shared = { inherit kernelPackages modulesTree; approvedModules = drivers; };
 in rec {
   inherit kernelPackages drivers modulesTree;
-  nvidia = kernelPackages.callPackage ./pkgs/drivers/nvidia/package.nix { inherit kernelVariant; };
+  nvidia = kernelPackages.callPackage ./pkgs/drivers/nvidia/package.nix { inherit channelProfile kernelVariant; };
   kernel = callPackage ./pkgs/kernel shared;
   certificates = callPackage ./pkgs/certificates shared;
   refind = callPackage ./pkgs/refind {};
@@ -21,7 +23,7 @@ in rec {
   nixosModule = ./modules/multiboot.nix;
   secureboot-certificate = callPackage ./pkgs/secureboot-certificate {};
   signed = if signedReleaseFile == null then null else callPackage ./pkgs/signed {
-    inherit kernel refind kernelVariant;
+    inherit kernel refind channelProfile kernelVariant;
     rockyShim = rocky-shim;
     releaseFile = signedReleaseFile;
   };

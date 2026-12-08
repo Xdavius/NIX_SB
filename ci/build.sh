@@ -34,12 +34,14 @@ import os
 from pathlib import Path
 from ci.channels import channel_info
 channels = channel_info(json.loads(Path("flake.lock").read_text()), os.environ.get("GLF_CHANNEL", "current"))
+profile = os.environ.get("GLF_CHANNEL", "current")
+variant = os.environ.get("GLF_KERNEL_VARIANT", "default")
 metadata = {
-    "profile": os.environ.get("GLF_CHANNEL", "current"),
+    "profile": profile,
     "branch": os.environ["GLF_RELEASE_BRANCH"],
     "commit": os.environ["GLF_RELEASE_COMMIT"],
-    "kernelVariant": os.environ.get("GLF_KERNEL_VARIANT", "default"),
-    "kernel": json.loads(Path("pkgs/kernel/kernel.json").read_text())[os.environ.get("GLF_KERNEL_VARIANT", "default")],
+    "kernelVariant": variant,
+    "kernel": json.loads(Path("pkgs/kernel/kernel.json").read_text())[profile][variant],
     "nvidia": os.environ["GLF_RELEASE_NVIDIA"],
     "nixpkgs": channels["nixpkgs"]["rev"],
     "channels": channels,

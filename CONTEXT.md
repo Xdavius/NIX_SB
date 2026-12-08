@@ -491,3 +491,31 @@ et le comportement de secours sont documentés dans `docs/ENROLLMENT.md`.
 La commande `nix build` du paquet corrigé réussit avec le nixpkgs local ;
 les sorties présentes dans le store peuvent être réutilisées. Les rapports
 de signatures PE de shim et MokManager sont présents. `git diff --check` réussit.
+
+## 2026-12-08 — réactivation du channel stable et publication commune
+
+Le channel GLF stable suit `main` de `glf-os-channels`. Le commit résolu
+`92ed282` et le channel testing `9fa1929` fournissent tous deux nixpkgs
+`ddb397f` et nixpkgs-unstable `c555305`. La CI valide les deux profils et
+leurs variantes default (6.18) et latest (7.3) avec un lock partagé.
+La signature conserve l'environnement de production et la branche main protégée.
+
+Une release GitHub Latest attend les quatre archives et leurs huit métadonnées.
+Les noms stables sont conservés pour glf-update. Les fichiers testing utilisent
+les suffixes testing-default et testing-latest. Le tag secureboot-bundle
+identifie le commit NIX_SB et les pins des deux channels. La rétention reste
+limitée à sept releases et reconnaît les anciens tags.
+
+Les tests ciblés de publication et rétention passent. Le parcours local de
+signature avec clé jetable, empaquetage des quatre variantes et import Nix passe.
+
+Les pins sont maintenant séparés par profil dans kernel.json et version.json.
+Le stable conserve Linux 6.18/7.3 et NVIDIA 620.85.02. Testing/default reçoit
+ses propres entrées fixes (Linux 6.18 et NVIDIA 620.85.02). Testing/latest
+reprend l'ancien upstream-latest pour le noyau et NVIDIA du channel. Le lock
+local résout testing/latest vers Linux 7.3.7 et NVIDIA 620.73.04. L'évaluation
+des quatre combinaisons et du contrat de paquets a réussi.
+
+Les variantes default de main (current) et testing passent à Linux 7.3.
+Current/latest reste sur la même famille et testing/latest suit toujours
+linuxPackages_latest. Les pins NVIDIA sont inchangés.

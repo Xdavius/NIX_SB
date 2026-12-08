@@ -16,7 +16,7 @@ permissions:
 env:
   GLF_KERNEL_VARIANT: ${{ inputs.kernel-variant }}
   GLF_CHANNEL: ${{ inputs.profile }}
-  GLF_SHELL: ${{ inputs.kernel-variant == 'latest' && 'testing-latest-ci' || inputs.profile == 'testing' && 'testing-ci' || 'ci' }}
+  GLF_SHELL: ${{ inputs.profile == 'testing' && (inputs.kernel-variant == 'latest' && 'testing-latest-ci' || 'testing-ci') || (inputs.kernel-variant == 'latest' && 'latest-ci' || 'ci') }}
 jobs:
   validate:
     runs-on: ubuntu-24.04
@@ -28,7 +28,7 @@ jobs:
       - uses: cachix/install-nix-action@3c6342b75005b9cc7c7d4069c3e9179247c89012
       - uses: actions/download-artifact@v4
         with:
-          name: resolved-lock-${{ inputs.profile }}
+          name: resolved-lock
           path: .
       - run: nix develop --no-update-lock-file "path:$PWD#$GLF_SHELL" --command bash ci/check.sh
 
@@ -44,7 +44,7 @@ jobs:
       - uses: cachix/install-nix-action@3c6342b75005b9cc7c7d4069c3e9179247c89012
       - uses: actions/download-artifact@v4
         with:
-          name: resolved-lock-${{ inputs.profile }}
+          name: resolved-lock
           path: .
       - run: bash ci/build.sh
       - name: Identifier la version GLF-OS
@@ -75,7 +75,7 @@ jobs:
       - uses: cachix/install-nix-action@3c6342b75005b9cc7c7d4069c3e9179247c89012
       - uses: actions/download-artifact@v4
         with:
-          name: resolved-lock-${{ inputs.profile }}
+          name: resolved-lock
           path: .
       - name: Identifier la version GLF-OS
         id: version
