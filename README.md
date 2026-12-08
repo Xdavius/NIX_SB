@@ -8,15 +8,12 @@ requis pour fusionner et publient ensemble dans une seule release GitHub « Late
 Ce dépôt centralise le choix du noyau nixpkgs, les définitions des drivers GLF,
 le catalogue de confiance et les outils de signature Secure Boot.
 
-- Deux variantes sont construites et publiées par profil : `default` (famille de
-  `pkgs/kernel/kernel.json`) et `latest` (famille `linuxPackages_7_3` du même channel).
-  Chaque release contient quatre archives et leurs descripteurs.
-- `pkgs/kernel/kernel.json` : familles nixpkgs des variantes publiées `default` et `latest`,
-  plus `upstream-latest` réservé aux tests de régression.
-- `flake.lock` : fichier local/CI temporaire, ignore par Git ; les versions viennent des channels GLF-OS.
-- `pkgs/drivers/catalogue.json` : dix drivers approuvés, dont xonedo, xpad-noone et openrazer.
-- `pkgs/drivers/nvidia/version.json` : version NVIDIA et hashes définis par variante, choisis manuellement ; `default` et `latest` sont alignés sur 620.85.02.
-  L’entrée `upstream-latest` référence `nvidiaPackages.latest` du channel résolu, sans hashes locaux.
+- `pkgs/kernel/kernel.json` et `pkgs/drivers/nvidia/version.json` définissent
+  les variantes `default` et `latest` séparément pour chaque profil.
+- `flake.lock` est temporaire en local et en CI. Les révisions nixpkgs
+  viennent des channels GLF-OS.
+- `pkgs/drivers/catalogue.json` répertorie dix drivers approuvés, dont xonedo,
+  xpad-noone et openrazer.
 - `pkgs/drivers/hid-fanatecff` et `new-lg4ff` : vos définitions désormais maintenues ici.
 - `pkgs/kernel` : sélection du noyau et production de son image enrichie des certificats.
 - `modules/multiboot.nix` : intégration NixOS, menu rEFInd GLF et générations en sous-menu ([guide](docs/MULTIBOOT.md)).
@@ -52,16 +49,16 @@ glf.boot.kernelVariant = "latest";
 Appliquer avec `glf-update`, puis redémarrer. Pour revenir à `default`, remplacer
 `"latest"` par `"default"` ou retirer cette option : `default` est le choix par défaut.
 
-| Option      | Famille du noyau | Version NVIDIA définie dans NIX_SB |
-| ----------- | ---------------- | ---------------------------------- |
-| `"default"` | Linux 6.18       | 620.85.02                          |
-| `"latest"`  | Linux 7.3        | 620.85.02                          |
+| Canal | Variante | Famille du noyau | NVIDIA |
+| --- | --- | --- | --- |
+| Stable (`current`) | `default` | Linux 6.18 | 620.85.02 |
+| Stable (`current`) | `latest` | Linux 7.3 | 620.85.02 |
+| `testing` | `default` | Linux 6.18 | 620.85.02 |
+| `testing` | `latest` | `linuxPackages_latest` | `nvidiaPackages.latest` |
 
-Le choix sélectionne ensemble le noyau signé et ses pilotes de la même publication.
-Les familles et versions sont définies dans `pkgs/kernel/kernel.json` et
-`pkgs/drivers/nvidia/version.json` ; elles pourront évoluer lors des mises à jour.
-L’option ne change pas le channel GLF-OS. `upstream-latest` sert uniquement aux
-tests de régression et n’est pas une valeur proposée dans `customConfig`.
+Le choix sélectionne ensemble le noyau signé et ses pilotes pour le canal
+GLF-OS installé. Les correctifs des familles Linux 6.18 et 7.3 suivent le
+nixpkgs du canal correspondant.
 
 ## Vérifications légères
 
@@ -82,8 +79,5 @@ Voir [le guide GLF-OS](integration-glfos.md) pour épingler une publication via
 Documentation : [drivers](docs/drivers.md), [architecture](docs/architecture.md),
 [signature](docs/SIGNING-SERVICE.md), [CI](docs/CI.md).
 
-Le workflow indépendant `kernel-regressions.yml` construit quotidiennement le vrai
-`linuxPackages_latest`, son image enrichie et tous les drivers du catalogue.
-Un échec reste visible dans Actions avec les logs, sans bloquer les releases
-6.18/7.3. Il ne signe et ne publie aucun composant. Le gel sur 7.3 concerne
-la famille du noyau ; ses versions correctives continuent de suivre le channel.
+Le workflow de diagnostic `kernel-regressions.yml` compile aussi
+`testing/latest` et conserve les versions et les logs de build.

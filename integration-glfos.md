@@ -42,7 +42,7 @@ Chaque release publique contient :
 | Stable `default` (6.18) | `glf-secureboot-default.tar.gz` | `release-default.json` | `build-default.json` |
 | Stable `latest` (7.3) | `glf-secureboot-latest.tar.gz` | `release-latest.json` | `build-latest.json` |
 | Testing `default` (6.18) | `glf-secureboot-testing-default.tar.gz` | `release-testing-default.json` | `build-testing-default.json` |
-| Testing `latest` (7.3) | `glf-secureboot-testing-latest.tar.gz` | `release-testing-latest.json` | `build-testing-latest.json` |
+| Testing `latest` (amont) | `glf-secureboot-testing-latest.tar.gz` | `release-testing-latest.json` | `build-testing-latest.json` |
 
 Chaque archive contient son noyau signé, systemd-boot, rEFInd, shim, MokManager,
 le certificat GLF PEM/DER, les certificats des modules et les manifestes.
@@ -427,17 +427,17 @@ Les choix Windows, récupération et autres disques sont conservés. Toutes les
 
 ## Choix entre le noyau par défaut et latest
 
-NIX_SB publie les deux variantes de chacun des deux profils dans une même release. `default` conserve
-la famille de `pkgs/kernel/kernel.json` (`linuxPackages_6_18`) ; `latest` utilise
-`linuxPackages_7_3` fourni par le même nixpkgs GLF. Les versions correctives
-des noyaux suivent le channel. Les deux variantes utilisent NVIDIA 620.85.02,
-avec les mêmes cinq hashes définis dans `pkgs/drivers/nvidia/version.json`.
+La release commune regroupe deux variantes par profil. Le stable utilise
+Linux 6.18 et 7.3, tous deux avec NVIDIA 620.85.02. `testing/default` épingle
+la famille Linux 6.18 et NVIDIA 620.85.02. `testing/latest` suit
+`linuxPackages_latest` et `nvidiaPackages.latest` du nixpkgs testing.
 
 Le futur sélecteur GLF-OS doit fournir le choix au packageSet entier :
 
 ```nix
 sb = pkgs.callPackage sourceNixSb {
   kernelVariant = "latest"; # ou "default", valeur par défaut
+  channelProfile = "current"; # ou "testing" selon le canal GLF-OS
   signedReleaseFile = ./secureboot-release-latest.json;
 };
 ```
@@ -445,7 +445,8 @@ sb = pkgs.callPackage sourceNixSb {
 Le descripteur doit correspondre à la variante choisie dans la release commune, avec le
 même profil et les mêmes pins channels. Les nouvelles releases indiquent
 `kernelVariant` dans leur descripteur et leur manifeste ; le consommateur
-refuse une variante incompatible. Les anciens descripteurs sans ce champ
+refuse un profil explicite ou une variante incompatible. Si `channelProfile`
+est omis, il reprend le profil du descripteur signé. Les anciens descripteurs sans ce champ
 restent associés à `default`.
 
 Utiliser `sb.kernelPackages` pour le noyau de base et tous les drivers,
@@ -464,9 +465,5 @@ Les anciens tags et descripteurs restent utilisables tant que leurs releases
 sont conservées ; leurs fichiers ne sont pas remplacés.
 
 
-Le vrai `linuxPackages_latest` est suivi par `upstream-latest` dans le même
-fichier JSON. Le workflow séparé `kernel-regressions.yml` construit le noyau
-et tous les drivers chaque jour, sur demande et lors des changements concernés.
-Son résultat et ses logs permettent de repérer les régressions et leur correction.
-Il n'est pas requis par `validate` et ne bloque pas la release commune des deux variantes.
-Cette variante n'a ni release signée ni descripteur à sélectionner dans GLF-OS.
+Le workflow de diagnostic `kernel-regressions.yml` conserve les logs de
+compilation de `testing/latest`.

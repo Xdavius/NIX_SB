@@ -508,3 +508,10 @@ limitée à sept releases et reconnaît les anciens tags.
 
 Les tests ciblés de publication et rétention passent. Le parcours local de
 signature avec clé jetable, empaquetage des quatre variantes et import Nix passe.
+
+Les pins sont maintenant séparés par profil dans kernel.json et version.json.
+Le stable conserve Linux 6.18/7.3 et NVIDIA 620.85.02. Testing/default reçoit
+ses propres entrées fixes (Linux 6.18 et NVIDIA 620.85.02). Testing/latest
+reprend l'ancien upstream-latest pour le noyau et NVIDIA du channel. Le lock
+local résout testing/latest vers Linux 7.3.7 et NVIDIA 620.73.04. L'évaluation
+des quatre combinaisons et du contrat de paquets a réussi.

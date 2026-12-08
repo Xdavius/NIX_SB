@@ -13,7 +13,7 @@
 
   outputs = { self, nixpkgs, testing-nixpkgs, ... }:
     let
-      forChannel = nixpkgs: kernelVariant:
+      forChannel = nixpkgs: channelProfile: kernelVariant:
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs {
@@ -21,7 +21,7 @@
         config.allowUnfreePredicate = package:
           nixpkgs.lib.hasPrefix "nvidia" (nixpkgs.lib.getName package);
       };
-      sb = pkgs.callPackage ./default.nix { inherit kernelVariant; };
+      sb = pkgs.callPackage ./default.nix { inherit channelProfile kernelVariant; };
       target = nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = { inherit sb; };
@@ -54,7 +54,7 @@
       } // sb.drivers;
       nixosConfigurations.prototype = target;
       checks.${system} = {
-        packages = import ./tests/packages.nix { inherit pkgs sb target kernelVariant; };
+        packages = import ./tests/packages.nix { inherit pkgs sb target channelProfile kernelVariant; };
         multiboot-module = import ./tests/multiboot-module.nix { inherit pkgs sb; };
       };
       devShells.${system} = {
@@ -72,14 +72,10 @@
         });
       };
     };
-      currentDefault = forChannel nixpkgs "default";
-      currentLatest = forChannel nixpkgs "latest";
-      testingDefault = forChannel testing-nixpkgs "default";
-      testingLatest = forChannel testing-nixpkgs "latest";
-      testingUpstream = forChannel testing-nixpkgs "upstream-latest";
-      upstreamAttrs = attrs: builtins.listToAttrs (map (name: {
-        name = "upstream-latest-${name}"; value = attrs.${name};
-      }) (builtins.attrNames attrs));
+      currentDefault = forChannel nixpkgs "current" "default";
+      currentLatest = forChannel nixpkgs "current" "latest";
+      testingDefault = forChannel testing-nixpkgs "testing" "default";
+      testingLatest = forChannel testing-nixpkgs "testing" "latest";
       latestAttrs = attrs: builtins.listToAttrs (map (name: {
         name = "latest-${name}"; value = attrs.${name};
       }) (builtins.attrNames attrs));
@@ -92,12 +88,11 @@
         };
       };
       testing = testingDefault // {
-        packages.${system} = testingDefault.packages.${system} // latestAttrs testingLatest.packages.${system} // upstreamAttrs testingUpstream.packages.${system};
-        checks.${system} = testingDefault.checks.${system} // latestAttrs testingLatest.checks.${system} // upstreamAttrs testingUpstream.checks.${system};
-        devShells.${system} = testingDefault.devShells.${system} // latestAttrs testingLatest.devShells.${system} // upstreamAttrs testingUpstream.devShells.${system};
+        packages.${system} = testingDefault.packages.${system} // latestAttrs testingLatest.packages.${system};
+        checks.${system} = testingDefault.checks.${system} // latestAttrs testingLatest.checks.${system};
+        devShells.${system} = testingDefault.devShells.${system} // latestAttrs testingLatest.devShells.${system};
         legacyPackages.${system} = testingDefault.legacyPackages.${system} // {
           latest = testingLatest.legacyPackages.${system};
-          upstream-latest = testingUpstream.legacyPackages.${system};
         };
       };
       system = "x86_64-linux";

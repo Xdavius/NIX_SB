@@ -1,6 +1,6 @@
-{ lib, kernelPackages, catalogueFile ? ./catalogue.json, kernelVariant ? "default" }:
+{ lib, kernelPackages, catalogueFile ? ./catalogue.json, channelProfile ? "current", kernelVariant ? "default" }:
 let
-  callDriver = (kernelPackages.extend (_: _: { inherit kernelVariant; })).callPackage;
+  callDriver = (kernelPackages.extend (_: _: { inherit channelProfile kernelVariant; })).callPackage;
   catalogue = builtins.fromJSON (builtins.readFile catalogueFile);
   base = builtins.dirOf catalogueFile;
   fail = name: message: throw "Catalogue drivers (${name}): ${message}";

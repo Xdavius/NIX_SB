@@ -85,25 +85,14 @@ nouveautes des channels.
 
 ## Suivi du vrai dernier noyau
 
-La variante publiée `latest` reste sur `linuxPackages_7_3`, à côté de
-`default` (`linuxPackages_6_18`). `pkgs/kernel/kernel.json` déclare aussi
-`upstream-latest = linuxPackages_latest` pour les tests uniquement.
+`current/default` et `current/latest` utilisent les familles Linux 6.18 et 7.3.
+`testing/default` conserve Linux 6.18, tandis que `testing/latest` suit
+`linuxPackages_latest`. Les quatre builds alimentent la release commune.
 
-`kernel-regressions.yml` résout les channels testing une fois, puis construit
-`testing-upstream-latest-kernel` et `testing-upstream-latest-certificates`.
-Ces sorties dépendent de tous les drivers du catalogue. `--keep-going` permet
-de continuer les constructions indépendantes après un premier échec, et
-`--print-build-logs` conserve les erreurs de compilation dans l'artefact
-avec les versions noyau et NVIDIA (`kernel-version.txt` et `nvidia-version.txt`),
-les pins channels et le lock résolu. Les deux versions sont affichées dans le
-résumé Actions avant la compilation et restent consultables si elle échoue.
-
-Exécution quotidienne à 05:53 UTC, manuelle, ou sur push main/PR touchant
-les définitions concernées. Aucun secret de signature, aucune release.
-Le job échoue visiblement en cas de régression, mais n'est pas une dépendance
-du workflow de publication ni du contrôle obligatoire `validate`.
-Il vérifie la compilation ; il ne valide pas le chargement sur matériel.
-
+Le workflow de diagnostic `kernel-regressions.yml` construit aussi
+`testing-latest-kernel` et `testing-latest-certificates`. Il conserve les
+logs, les versions Linux et NVIDIA et le lock résolu. Il tourne chaque jour
+à 05:53 UTC, sur demande et lors des changements concernés. Ce parcours de diagnostic est consacré à la compilation.
 
 ## Une release commune aux quatre archives
 
@@ -123,14 +112,10 @@ La release devient publique après les douze uploads. La détection refuse une
 release publique incomplète. Les anciens formats de tags restent reconnus par
 la rétention globale de sept releases.
 
-## Sélection NVIDIA par variante
+## Sélection NVIDIA par canal et variante
 
-`default` et `latest` utilisent chacun leur entrée de `pkgs/drivers/nvidia/version.json`
-(version et hashes choisis manuellement), toutes deux alignées sur NVIDIA 620.85.02 ;
-`upstream-latest` utilise `kernelPackages.nvidiaPackages.latest` du channel
-résolu. Le lock commun fixe aussi cette version NVIDIA : aucun téléchargement
-d'un nouveau Nixpkgs n'est nécessaire entre validation, build et signature.
-Les contrôles de chaque variante vérifient le choix du pilote et l'identité
-entre `sb.nvidia.open` et les modules NVIDIA du catalogue approuvé.
-`ci/build.sh` évalue la version de la sortie `nvidia` de la variante construite
-pour renseigner le champ `nvidia` du manifeste, conservé après signature.
+`current/default`, `current/latest` et `testing/default` épinglent NVIDIA
+620.85.02. `testing/latest` suit `kernelPackages.nvidiaPackages.latest` du
+nixpkgs testing. Les contrôles vérifient que `sb.nvidia.open` correspond aux
+modules du catalogue approuvé. Le manifeste conserve la famille de noyau
+sélectionnée et la version NVIDIA évaluée.

@@ -1,5 +1,10 @@
 {
-  "default": "linuxPackages_6_18",
-  "latest": "linuxPackages_7_3",
-  "upstream-latest": "linuxPackages_latest"
+  "current": {
+    "default": "linuxPackages_6_18",
+    "latest": "linuxPackages_7_3"
+  },
+  "testing": {
+    "default": "linuxPackages_6_18",
+    "latest": "linuxPackages_latest"
+  }
 }

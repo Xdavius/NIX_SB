@@ -1,12 +1,13 @@
 { lib, fetchurl, runCommand, python3, openssl, sbsigntool, jq
-, kernel, systemd, refind, rockyShim, releaseFile, kernelVariant ? "default" }:
+, kernel, systemd, refind, rockyShim, releaseFile, channelProfile ? null, kernelVariant ? "default" }:
 let
   release = builtins.fromJSON (builtins.readFile releaseFile);
   valid = release.version == 2
     && builtins.match "[a-f0-9]{40}" release.commit != null
     && (release.kernelVariant or "default") == kernelVariant
     && builtins.isString release.branch
-    && builtins.elem release.profile [ "current" "testing" ];
+    && builtins.elem release.profile [ "current" "testing" ]
+    && (channelProfile == null || release.profile == channelProfile);
   source = assert valid; fetchurl {
     name = "glf-signed-${release.commit}";
     inherit (release) url;
