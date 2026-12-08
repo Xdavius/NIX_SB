@@ -1,16 +1,16 @@
 # NIX_SB — noyau et drivers GLF
 
 La branche par défaut **main** porte la version GLF-OS actuelle, **Rising**.
-Deux profils sont définis : current (glf-os-channels) et testing (testing-channels).
-Temporairement, seul testing est construit et publié ; current est explicitement
-indisponible et non bloquant pour la fusion. Les contrôles testing restent obligatoires.
+La CI couvre deux profils. `current` suit le channel stable `main` du dépôt
+`glf-os-channels`. `testing` suit `testing-channels`. Les deux profils sont
+requis pour fusionner et publient ensemble dans une seule release GitHub « Latest ».
 
 Ce dépôt centralise le choix du noyau nixpkgs, les définitions des drivers GLF,
 le catalogue de confiance et les outils de signature Secure Boot.
 
-- Deux variantes testing sont construites et publiées : `default` (famille de
+- Deux variantes sont construites et publiées par profil : `default` (famille de
   `pkgs/kernel/kernel.json`) et `latest` (famille `linuxPackages_7_3` du même channel).
-  Une seule release GitHub « Latest » contient les deux archives et leurs descripteurs.
+  Chaque release contient quatre archives et leurs descripteurs.
 - `pkgs/kernel/kernel.json` : familles nixpkgs des variantes publiées `default` et `latest`,
   plus `upstream-latest` réservé aux tests de régression.
 - `flake.lock` : fichier local/CI temporaire, ignore par Git ; les versions viennent des channels GLF-OS.
@@ -32,8 +32,7 @@ sb = pkgs.callPackage sourceNixSb {};
 GLF-OS conserve les révisions nixpkgs et unstable définies par `channels-glfos`.
 La sous-flake `glf-apps` référence ce dépôt avec `flake = false` et expose ses
 paquets via `callPackage`, sans consommer ses sorties de flake. La CI suit
-le socle de chacun des deux dépôts channels. Current reste incompatible avec
-`rebuildImage` ; testing fournit le mécanisme requis. Aucun mélange des profils.
+le socle de chacun des deux dépôts channels.
 Voir [docs/usage.md](docs/usage.md) et [integration-glfos.md](integration-glfos.md).
 
 Les deux drivers GLF sont des définitions locales qui récupèrent leurs sources
@@ -73,7 +72,7 @@ python3 -m unittest discover -s tests -p test_catalogue.py
 ```
 
 Pas de build noyau ni de VM dans ces contrôles. La CI publie le noyau et le
-chargeur signés une fois par commit. Chaque poste conserve un initrd séparé.
+chargeur signés pour un commit et un état donné des deux channels. Chaque poste conserve un initrd séparé.
 Les sorties UKI/enrollment historiques restent des fixtures de test.
 
 Voir [le guide GLF-OS](integration-glfos.md) pour épingler une publication via

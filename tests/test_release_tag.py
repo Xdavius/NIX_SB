@@ -1,5 +1,4 @@
-"""Les channels mouvants ne doivent pas reutiliser le tag d'un ancien build."""
-import copy
+"""Les deux channels mouvants déterminent l'identité de la release."""
 import unittest
 
 from ci.release_tag import release_tag
@@ -7,37 +6,27 @@ from ci.release_tag import release_tag
 
 class ReleaseTagTests(unittest.TestCase):
     def setUp(self):
-        self.metadata = {
-            'profile': 'testing', 'branch': 'Rising', 'commit': 'a' * 40,
-            'channels': {'commit': 'b' * 40, 'nixpkgs': {'rev': 'c' * 40}},
-        }
+        self.branch = 'main'
+        self.commit = 'a' * 40
+        self.channels = {'current': {'commit': 'b' * 40},
+                         'testing': {'commit': 'c' * 40}}
+        self.tag = release_tag(self.branch, self.commit, self.channels)
 
     def test_stable_independent_of_key_order(self):
-        other = copy.deepcopy(self.metadata)
-        other['channels'] = dict(reversed(list(other['channels'].items())))
-        self.assertEqual(release_tag(self.metadata), release_tag(other))
+        other = dict(reversed(list(self.channels.items())))
+        self.assertEqual(self.tag, release_tag(self.branch, self.commit, other))
 
     def test_each_source_change_has_its_own_release(self):
-        for field, value in [('commit', 'd' * 40), ('branch', 'Next'), ('profile', 'current')]:
-            other = {**self.metadata, field: value}
-            self.assertNotEqual(release_tag(self.metadata), release_tag(other))
-        other = copy.deepcopy(self.metadata)
-        other['channels']['nixpkgs']['rev'] = 'e' * 40
-        self.assertNotEqual(release_tag(self.metadata), release_tag(other))
+        self.assertNotEqual(self.tag, release_tag('other', self.commit, self.channels))
+        self.assertNotEqual(self.tag, release_tag(self.branch, 'd' * 40, self.channels))
+        for profile in self.channels:
+            other = {**self.channels, profile: {'commit': 'e' * 40}}
+            self.assertNotEqual(self.tag, release_tag(self.branch, self.commit, other))
 
-    def test_variants_share_one_tag(self):
-        self.assertEqual(release_tag(self.metadata),
-                         release_tag({**self.metadata, 'kernelVariant': 'latest'}))
-
-    def test_invalid_variant_rejected(self):
-        for variant in ('typo', 'upstream-latest'):
-            with self.subTest(variant=variant), self.assertRaises(ValueError):
-                release_tag({**self.metadata, 'kernelVariant': variant})
-
-    def test_invalid_metadata_rejected(self):
+    def test_both_channels_required(self):
         with self.assertRaises(ValueError):
-            release_tag({**self.metadata, 'commit': 'invalid'})
+            release_tag(self.branch, self.commit, {'current': self.channels['current']})
 
-
-if __name__ == '__main__':
-    unittest.main()
+    def test_invalid_commit_rejected(self):
+        with self.assertRaises(ValueError):
+            release_tag(self.branch, 'invalid', self.channels)

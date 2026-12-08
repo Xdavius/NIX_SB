@@ -1,25 +1,29 @@
-"""Identite immuable d'une publication : code, branche, profil et channels."""
+"""Identite d'une publication commune aux deux channels GLF."""
 import hashlib
 import json
 import re
 import sys
 from pathlib import Path
 
+from ci.channels import channel_info
 
-def release_tag(metadata):
-    profile = metadata['profile']
-    commit = metadata['commit']
-    if profile not in ('current', 'testing') or not re.fullmatch('[a-f0-9]{40}', commit):
-        raise ValueError('Profil ou commit invalide')
-    variant = metadata.get('kernelVariant', 'default')
-    if variant not in ('default', 'latest'):
-        raise ValueError('Variante noyau invalide')
-    branch = hashlib.sha256(metadata['branch'].encode()).hexdigest()[:12]
-    channels = hashlib.sha256(json.dumps(
-        metadata['channels'], sort_keys=True, separators=(',', ':')
+PROFILES = ('current', 'testing')
+
+
+def release_channels(lock):
+    return {profile: channel_info(lock, profile) for profile in PROFILES}
+
+
+def release_tag(branch, commit, channels):
+    if not re.fullmatch('[a-f0-9]{40}', commit) or set(channels) != set(PROFILES):
+        raise ValueError('Commit ou profils invalides')
+    branch_hash = hashlib.sha256(branch.encode()).hexdigest()[:12]
+    channels_hash = hashlib.sha256(json.dumps(
+        channels, sort_keys=True, separators=(',', ':')
     ).encode()).hexdigest()
-    return f'secureboot-{profile}-bundle-{branch}-{commit}-{channels}'
+    return f'secureboot-bundle-{branch_hash}-{commit}-{channels_hash}'
 
 
 if __name__ == '__main__':
-    print(release_tag(json.loads(Path(sys.argv[1]).read_text())))
+    branch, commit, lock_path = sys.argv[1:]
+    print(release_tag(branch, commit, release_channels(json.loads(Path(lock_path).read_text()))))

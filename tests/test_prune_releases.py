@@ -48,6 +48,12 @@ class PruneReleasesTests(unittest.TestCase):
         self.assertEqual(obsolete_releases(releases, release(1)['tag_name']),
                          [release(3)['tag_name'], release(2)['tag_name']])
 
+    def test_cross_channel_bundle_shares_global_retention(self):
+        releases = [release(n) for n in range(1, 9)]
+        releases[-1]['tag_name'] = releases[-1]['tag_name'].replace('testing-', 'bundle-')
+        self.assertEqual(obsolete_releases(releases, releases[-1]['tag_name']),
+                         [release(1)['tag_name']])
+
     def test_missing_publication_fails_closed(self):
         with self.assertRaises(ValueError):
             obsolete_releases([release(1)], release(2)['tag_name'])

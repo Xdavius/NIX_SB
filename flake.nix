@@ -72,7 +72,8 @@
         });
       };
     };
-      current = forChannel nixpkgs "default";
+      currentDefault = forChannel nixpkgs "default";
+      currentLatest = forChannel nixpkgs "latest";
       testingDefault = forChannel testing-nixpkgs "default";
       testingLatest = forChannel testing-nixpkgs "latest";
       testingUpstream = forChannel testing-nixpkgs "upstream-latest";
@@ -82,6 +83,14 @@
       latestAttrs = attrs: builtins.listToAttrs (map (name: {
         name = "latest-${name}"; value = attrs.${name};
       }) (builtins.attrNames attrs));
+      current = currentDefault // {
+        packages.${system} = currentDefault.packages.${system} // latestAttrs currentLatest.packages.${system};
+        checks.${system} = currentDefault.checks.${system} // latestAttrs currentLatest.checks.${system};
+        devShells.${system} = currentDefault.devShells.${system} // latestAttrs currentLatest.devShells.${system};
+        legacyPackages.${system} = currentDefault.legacyPackages.${system} // {
+          latest = currentLatest.legacyPackages.${system};
+        };
+      };
       testing = testingDefault // {
         packages.${system} = testingDefault.packages.${system} // latestAttrs testingLatest.packages.${system} // upstreamAttrs testingUpstream.packages.${system};
         checks.${system} = testingDefault.checks.${system} // latestAttrs testingLatest.checks.${system} // upstreamAttrs testingUpstream.checks.${system};

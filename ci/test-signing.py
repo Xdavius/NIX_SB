@@ -9,6 +9,11 @@ import sys
 import tempfile
 
 repo = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(repo))
+from ci.release_tag import release_channels
+
+lock = (repo / 'flake.lock').read_text()
+channels = release_channels(json.loads(lock))
 stub = Path(sys.argv[1]).resolve()
 
 
@@ -27,11 +32,11 @@ with tempfile.TemporaryDirectory(prefix="glf-sign-test-") as temp:
     unsigned.mkdir(parents=True)
     for name in ("kernel.efi", "refind_x64.efi", "systemd-bootx64.efi", "shimx64.efi", "mmx64.efi"):
         shutil.copyfile(stub, unsigned / name)
-    (unsigned / "release.json").write_text(json.dumps({"commit": "a" * 40, "branch": "Rising", "profile": "current", "channels": {"commit": "b" * 40}}))
+    (unsigned / "release.json").write_text(json.dumps({"commit": "a" * 40, "branch": "Rising", "profile": "current", "channels": channels["current"]}))
     (unsigned / "modules.cer").write_bytes(b"fixture-certificates")
     (unsigned / "bundle.sha256").write_text("fixture\n")
     (unsigned / "nix-closure.json").write_text("{}")
-    (unsigned / "flake.lock").write_text('{"fixture": true}\n')
+    (unsigned / "flake.lock").write_text(lock)
     # Include real store references: an unpacked fixed-output fetch must fail.
     Path("published-kernel").mkdir()
     shutil.copyfile(stub, "published-kernel/bzImage")
@@ -105,17 +110,18 @@ with tempfile.TemporaryDirectory(prefix="glf-sign-test-") as temp:
 in signed.bundle
 ''')
     run(['nix', 'build', '--file', str(fixture / 'check.nix'), '--no-link'])
-    # Package the second variant into the same release and verify their identity.
-    metadata = json.loads(Path('dist/signed/release.json').read_text())
-    metadata['kernelVariant'] = 'latest'
-    Path('dist/signed/release.json').write_text(json.dumps(metadata))
+    # Package the remaining combinations with the same resolved channels.
     signed = Path('dist/signed')
-    (signed / 'SHA256SUMS').write_text(''.join(
-        f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
-        for path in sorted(signed.iterdir()) if path.name != 'SHA256SUMS'
-    ))
-    run(['bash', str(repo / 'ci/package-release.sh')], env={**env, 'GITHUB_REPOSITORY': 'Xdavius/NIX_SB'})
-    run([sys.executable, '-m', 'ci.release_bundle', 'dist/release'],
+    metadata = json.loads((signed / 'release.json').read_text())
+    for profile, variant in (('current', 'latest'), ('testing', 'default'), ('testing', 'latest')):
+        metadata.update(profile=profile, kernelVariant=variant, channels=channels[profile])
+        (signed / 'release.json').write_text(json.dumps(metadata))
+        (signed / 'SHA256SUMS').write_text(''.join(
+            f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+            for path in sorted(signed.iterdir()) if path.name != 'SHA256SUMS'
+        ))
+        run(['bash', str(repo / 'ci/package-release.sh')], env={**env, 'GITHUB_REPOSITORY': 'Xdavius/NIX_SB'})
+    run([sys.executable, '-m', 'ci.release_bundle', 'dist/release', 'Xdavius/NIX_SB'],
         env={**env, 'PYTHONPATH': str(repo)})
     run(["bash", str(repo / "ci/attic-mock.sh")])
     report = json.loads(Path("dist/attic-mock.json").read_text())
