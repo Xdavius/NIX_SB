@@ -541,3 +541,23 @@ différent pendant l’audit. Évaluation de `checks.x86_64-linux.multiboot-modu
 réussie avec le lock local, sans build, avec assertions sur les dépendances
 des installateurs activé/désactivé. `git diff --check` propre. Aucun build
 de noyau, test VM, signature de production ou publication effectué.
+
+## 2026-12-09 — compilation des quatre variantes sur les PR
+
+Contrôle des runs GitHub : le stable était déjà réactivé. Le run main
+48143465438 a validé, construit et signé les quatre combinaisons current/testing
+et default/latest, puis publié la release. Sur la PR #22 (48268413007), les
+quatre validations réussissaient mais les builds étaient explicitement ignorés
+sur pull_request ; signatures et publication étaient également ignorées.
+
+À la demande de l’utilisateur, les builds deviennent obligatoires sur les PR,
+pour les deux profils et leurs deux variantes. Hors PR, la détection d’une
+release existante conserve son rôle. Signature et publication restent limitées
+à main protégée avec signature activée. Documentation CI mise à jour.
+
+Validation locale : actionlint 1.7.7 réussi (analyse shellcheck désactivée,
+aucun script shell modifié), test release-needed réussi et diff --check propre.
+Le shell Nix de lint nécessitait de reconstruire de nombreuses dépendances :
+sa préparation a été arrêtée et le binaire actionlint officiel utilisé dans
+/tmp après vérification de son checksum. Les compilations des noyaux restent
+à confirmer dans la nouvelle exécution CI.

@@ -15,12 +15,14 @@ dans un `flake.lock` temporaire ; aucun rafraîchissement implicite n’a lieu p
 Le workflow `secureboot-release.yml` exécute les deux profils via `channel.yml`.
 Chaque profil vérifie et construit les variantes `default` et `latest`.
 Le statut obligatoire `validate` exige la réussite des deux profils.
-Sur une PR, la CI s'arrête aux contrôles sans compilation du noyau.
+Sur une PR, les quatre combinaisons profil/variante passent les contrôles et
+la compilation complète du noyau et du catalogue, puis conservent leurs artefacts
+non signés. La signature et la publication restent désactivées sur les PR.
 
 La signature exige une branche protégée autorisée dans l’environnement
 `glf-signing-production` et `GLF_SIGNING_ENABLED=true`. Cette restriction vaut
 pour les deux profils. Le job de publication a contents:write sans clé privée.
-Le shim Rocky est conservé intact ; seuls noyau et systemd-boot sont signés GLF.
+Le shim Rocky est conservé intact ; noyau, systemd-boot et rEFInd sont signés GLF.
 
 Le tag `secureboot-bundle-HASH_BRANCHE-COMMIT-HASH_CHANNELS` identifie une release
 commune aux deux profils. Chaque descripteur indique son profil, sa variante, son
@@ -58,7 +60,8 @@ inclue ce fichier ignore par Git. Aucun rafraichissement entre ces etapes.
 L'identité d'une release comprend la branche, le commit NIX_SB et une empreinte
 des révisions des deux channels et de leurs pins nixpkgs. Si cette release publique existe deja,
 les controles sont executes mais le build, la signature et la publication sont
-omis. Une erreur de l'API GitHub fait echouer le controle. Un changement du channel
+omis hors PR. Sur une PR, la compilation reste obligatoire. Une erreur de l'API
+GitHub fait echouer le controle. Un changement du channel
 peut donc produire une nouvelle release au meme commit NIX_SB, sans PR ni commit
 automatique. Les definitions locales des pilotes restent maintenues dans le depot.
 
