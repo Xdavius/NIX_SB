@@ -15,12 +15,15 @@ dans un `flake.lock` temporaire ; aucun rafraîchissement implicite n’a lieu p
 Le workflow `secureboot-release.yml` exécute les deux profils via `channel.yml`.
 Chaque profil vérifie et construit les variantes `default` et `latest`.
 Le statut obligatoire `validate` exige la réussite des deux profils.
-Sur une PR, la CI s'arrête aux contrôles sans compilation du noyau.
+Sur une PR, les quatre combinaisons profil/variante passent les contrôles légers,
+sans compilation du noyau. Les builds complets restent exécutés au push de la
+branche si une nouvelle release est nécessaire. La signature et la publication
+restent désactivées sur les PR.
 
 La signature exige une branche protégée autorisée dans l’environnement
 `glf-signing-production` et `GLF_SIGNING_ENABLED=true`. Cette restriction vaut
 pour les deux profils. Le job de publication a contents:write sans clé privée.
-Le shim Rocky est conservé intact ; seuls noyau et systemd-boot sont signés GLF.
+Le shim Rocky est conservé intact ; noyau, systemd-boot et rEFInd sont signés GLF.
 
 Le tag `secureboot-bundle-HASH_BRANCHE-COMMIT-HASH_CHANNELS` identifie une release
 commune aux deux profils. Chaque descripteur indique son profil, sa variante, son

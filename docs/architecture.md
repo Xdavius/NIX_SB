@@ -58,7 +58,13 @@ publication épinglée pour l'association entre cette identité et l'image sign�
 La signature seule n'atteste pas cette association.
 
 Les métadonnées de démarrage référencent `signed.kernel`. Le contrôle explicite
-`signed.verifiedBuild` reconstruit le catalogue complet et compare le contenu PE
-à celui de la publication ; il ne fait pas partie du build des postes. La CI
-vérifie également que signer les images ne modifie pas leur contenu PE.
+`signed.verifiedBuild` reconstruit le catalogue complet et rEFInd, puis compare
+leur contenu PE à celui de la publication ; il ne fait pas partie du build des
+postes. La CI vérifie également que signer les images ne modifie pas leur contenu PE.
 Les pilotes activés sur le poste restent construits/installés normalement.
+
+Le bundle vérifie toujours la signature du rEFInd publié, sans dépendre de sa
+recompilation. `boot-tools` ne référence pas les assets multiboot par défaut.
+Le module NixOS sélectionne sa variante avec assets uniquement lorsque
+`glf.multiboot.enable = true` ; la désactivation conserve les commandes de retrait
+et de nettoyage sans embarquer ces assets.

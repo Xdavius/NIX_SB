@@ -519,3 +519,54 @@ des quatre combinaisons et du contrat de paquets a réussi.
 Les variantes default de main (current) et testing passent à Linux 7.3.
 Current/latest reste sur la même famille et testing/latest suit toujours
 linuxPackages_latest. Les pins NVIDIA sont inchangés.
+
+## 2026-12-09 — rEFInd découplé du consommateur sans multiboot
+
+Le bundle signé comparait le rEFInd publié au binaire local, ce qui imposait
+sa compilation avec EDK2 même sans multiboot. Cette comparaison rejoint
+`signed.verifiedBuild` ; les contrôles de hash, certificat et signature du
+bundle restent actifs côté consommateur. La CI vérifie déjà que la signature
+ne modifie pas le contenu PE des trois images.
+
+`boot-tools` n’embarque plus les assets multiboot par défaut. La variante
+`boot-tools-multiboot` les fournit ; le module NixOS la sélectionne uniquement
+avec `glf.multiboot.enable = true`. Les commandes de retrait et de nettoyage
+restent disponibles sans assets. La reproduction du test VM utilise désormais
+la variante complète. Aucun changement de GLF-OS ni déploiement sur l’hôte.
+
+Validation : 36 tests Python ciblés réussis (consommateur signé, multiboot,
+configuration installateur, menus, migration du démarrage et variantes noyau).
+Le test consommateur vérifie les dépendances Nix et le refus d’un rEFInd
+différent pendant l’audit. Évaluation de `checks.x86_64-linux.multiboot-module`
+réussie avec le lock local, sans build, avec assertions sur les dépendances
+des installateurs activé/désactivé. `git diff --check` propre. Aucun build
+de noyau, test VM, signature de production ou publication effectué.
+
+## 2026-12-09 — compilation des quatre variantes sur les PR
+
+Contrôle des runs GitHub : le stable était déjà réactivé. Le run main
+48143465438 a validé, construit et signé les quatre combinaisons current/testing
+et default/latest, puis publié la release. Sur la PR #22 (48268413007), les
+quatre validations réussissaient mais les builds étaient explicitement ignorés
+sur pull_request ; signatures et publication étaient également ignorées.
+
+À la demande de l’utilisateur, les builds deviennent obligatoires sur les PR,
+pour les deux profils et leurs deux variantes. Hors PR, la détection d’une
+release existante conserve son rôle. Signature et publication restent limitées
+à main protégée avec signature activée. Documentation CI mise à jour.
+
+Validation locale : actionlint 1.7.7 réussi (analyse shellcheck désactivée,
+aucun script shell modifié), test release-needed réussi et diff --check propre.
+Le shell Nix de lint nécessitait de reconstruire de nombreuses dépendances :
+sa préparation a été arrêtée et le binaire actionlint officiel utilisé dans
+/tmp après vérification de son checksum. Les compilations des noyaux restent
+à confirmer dans la nouvelle exécution CI.
+
+## 2026-12-09 — retour aux contrôles légers sur PR
+
+Après clarification avec l’utilisateur, les quatre builds complets sur PR sont
+retirés : ils faisaient doublon avec les builds déjà lancés au push de branche.
+Les quatre validations current/testing × default/latest restent actives sur PR.
+La condition de build initiale est restaurée ; signature et publication restent
+réservées à main protégée. Cette décision remplace celle de la section précédente.
+Validation : actionlint 1.7.7 (sans shellcheck) et git diff --check réussis.

@@ -13,6 +13,8 @@ let
   enabled = evaluate { glf.multiboot.enable = true; };
   disabled = evaluate {};
   optedOut = evaluate { glf.secureboot.enable = false; };
+  dependsOn = package: script: builtins.hasAttr
+    (builtins.unsafeDiscardStringContext package.drvPath) (builtins.getContext script);
 in
 assert enabled.boot.loader.external.enable;
 assert !enabled.boot.loader.systemd-boot.enable;
@@ -27,6 +29,12 @@ assert disabled.boot.loader.external.enable;
 assert !optedOut.glf.secureboot.enable;
 assert !optedOut.boot.loader.external.enable;
 assert !disabled.glf.multiboot.enable;
+assert builtins.elem sb.boot-tools-multiboot enabled.environment.systemPackages;
+assert builtins.elem sb.boot-tools disabled.environment.systemPackages;
+assert dependsOn sb.boot-tools-multiboot enabled.boot.loader.external.installHook.text;
+assert dependsOn sb.boot-tools disabled.boot.loader.external.installHook.text;
+assert !(dependsOn sb.multiboot-assets sb.boot-tools.installPhase);
+assert dependsOn sb.multiboot-assets sb.boot-tools-multiboot.installPhase;
 assert pkgs.lib.hasInfix "glf-secureboot.json" enabled.system.systemBuilderCommands;
 assert pkgs.lib.hasInfix "glf-secureboot-install" enabled.boot.loader.external.installHook.text;
 pkgs.runCommand "glf-multiboot-module-check" {} ''

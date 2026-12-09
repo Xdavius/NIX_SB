@@ -92,7 +92,7 @@ Pour reproduire le test avec le noyau de validation déjà construit :
 
 ```sh
 nix build "path:$PWD#testing-refind" --no-update-lock-file --out-link result-multiboot
-nix build "path:$PWD#testing-boot-tools" --no-update-lock-file --out-link result-multiboot-tools
+nix build "path:$PWD#testing-boot-tools-multiboot" --no-update-lock-file --out-link result-multiboot-tools
 nix develop "path:$PWD#testing-vm" --no-update-lock-file --command env \
   GLF_VM_REFIND="$PWD/result-multiboot/share/efi/refind_x64.efi" \
   GLF_VM_INSTALLER="$PWD/result-multiboot-tools/bin/glf-secureboot-install" \

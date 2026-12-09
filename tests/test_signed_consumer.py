@@ -27,24 +27,29 @@ class SignedConsumer(unittest.TestCase):
           driver = runCommand "unselected-nvidia" {} "exit 99";
           kernel = (runCommand "catalogue-kernel" {} "${driver}") // { version = "test"; };
           tool = runCommand "consumer-tools" {} "";
+          refind = runCommand "rebuilt-refind" {} "exit 99";
           signed = import MODULE {
-            inherit runCommand kernel;
+            inherit runCommand kernel refind;
             lib.escapeShellArg = value: "'" + value + "'";
             fetchurl = args: runCommand "published-archive" {} args.url;
             python3 = tool; openssl = tool; sbsigntool = tool; jq = tool;
-            systemd = tool; refind = tool; rockyShim = tool;
+            systemd = tool; rockyShim = tool;
             releaseFile = RELEASE;
           };
         in {
           kernelPath = toString kernel;
+          refindPath = toString refind;
+          bundlePath = toString signed.bundle;
           kernelDrv = kernel.drvPath;
           driverDrv = driver.drvPath;
+          refindDrv = refind.drvPath;
           kernelContext = builtins.getContext kernel.script;
           bundleContext = builtins.getContext signed.bundle.script;
           consumerContext = builtins.getContext signed.kernel.script;
           auditContext = builtins.getContext signed.verifiedBuild.script;
           bundleDrv = signed.bundle.drvPath;
           script = signed.bundle.script;
+          auditScript = signed.verifiedBuild.script;
         }'''.replace('MODULE', str(ROOT / 'pkgs/signed/default.nix')).replace('RELEASE', str(release))
         cls.expression = expr
         cls.result = json.loads(subprocess.check_output(
@@ -52,8 +57,8 @@ class SignedConsumer(unittest.TestCase):
 
     def test_other_kernel_variant_rejected(self):
         expression = self.expression.replace(
-            'inherit runCommand kernel;',
-            'inherit runCommand kernel; kernelVariant = "latest";')
+            'inherit runCommand kernel refind;',
+            'inherit runCommand kernel refind; kernelVariant = "latest";')
         result = subprocess.run(
             ['nix-instantiate', '--eval', '--strict', '--json', '--expr', expression],
             capture_output=True, text=True)
@@ -62,8 +67,8 @@ class SignedConsumer(unittest.TestCase):
 
     def test_other_channel_profile_rejected(self):
         expression = self.expression.replace(
-            'inherit runCommand kernel;',
-            'inherit runCommand kernel; channelProfile = "current";')
+            'inherit runCommand kernel refind;',
+            'inherit runCommand kernel refind; channelProfile = "current";')
         result = subprocess.run(
             ['nix-instantiate', '--eval', '--strict', '--json', '--expr', expression],
             capture_output=True, text=True)
@@ -81,6 +86,38 @@ class SignedConsumer(unittest.TestCase):
     def test_explicit_audit_still_requires_rebuilt_kernel(self):
         self.assertIn(self.result['kernelDrv'], self.result['auditContext'])
         self.assertIn(self.result['bundleDrv'], self.result['auditContext'])
+
+    def test_refind_rebuild_only_required_by_explicit_audit(self):
+        r = self.result
+        for context in ('bundleContext', 'consumerContext'):
+            self.assertNotIn(r['refindDrv'], r[context])
+        self.assertIn(r['refindDrv'], r['auditContext'])
+        self.assertIn('sbverify --cert', r['script'])
+        self.assertIn('refind_x64.efi', r['script'])
+
+    def test_audit_checks_rebuilt_refind_when_published(self):
+        r = self.result
+        for content in (None, b'refind', b'other refind'):
+            with self.subTest(content=content), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                for name in ('kernel', 'bundle', 'refind/share/efi'):
+                    (root / name).mkdir(parents=True)
+                (root / 'kernel/bzImage').write_bytes(b'kernel')
+                (root / 'bundle/kernel.efi').write_bytes(b'kernel')
+                (root / 'refind/share/efi/refind_x64.efi').write_bytes(b'refind')
+                if content is not None:
+                    (root / 'bundle/refind_x64.efi').write_bytes(content)
+                (root / 'signing_protocol.py').write_text(
+                    'from pathlib import Path\ndef pe_content(path): return Path(path).read_bytes()\n')
+                code = r['auditScript'].split("python3 - <<'PYVERIFY'\n", 1)[1].split('\nPYVERIFY\n', 1)[0]
+                for name in ('kernel', 'bundle', 'refind'):
+                    code = code.replace(r[name + 'Path'], str(root / name))
+                result = subprocess.run(['python3', '-c', code], cwd=root, capture_output=True, text=True)
+                if content == b'other refind':
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn('rEFInd incompatible', result.stderr)
+                else:
+                    self.assertEqual(result.returncode, 0, result.stderr)
 
     def verify_provenance(self, content):
         with tempfile.TemporaryDirectory(prefix='signed-provenance-') as directory:
