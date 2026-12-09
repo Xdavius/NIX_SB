@@ -561,3 +561,12 @@ Le shell Nix de lint nécessitait de reconstruire de nombreuses dépendances :
 sa préparation a été arrêtée et le binaire actionlint officiel utilisé dans
 /tmp après vérification de son checksum. Les compilations des noyaux restent
 à confirmer dans la nouvelle exécution CI.
+
+## 2026-12-09 — retour aux contrôles légers sur PR
+
+Après clarification avec l’utilisateur, les quatre builds complets sur PR sont
+retirés : ils faisaient doublon avec les builds déjà lancés au push de branche.
+Les quatre validations current/testing × default/latest restent actives sur PR.
+La condition de build initiale est restaurée ; signature et publication restent
+réservées à main protégée. Cette décision remplace celle de la section précédente.
+Validation : actionlint 1.7.7 (sans shellcheck) et git diff --check réussis.

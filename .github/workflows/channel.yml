@@ -33,7 +33,7 @@ jobs:
       - run: nix develop --no-update-lock-file "path:$PWD#$GLF_SHELL" --command bash ci/check.sh
 
   build:
-    if: github.event_name == 'pull_request' || inputs.build-needed
+    if: github.event_name != 'pull_request' && inputs.build-needed
     needs: validate
     runs-on: ubuntu-24.04
     timeout-minutes: 360
