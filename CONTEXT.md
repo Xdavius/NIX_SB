@@ -519,3 +519,25 @@ des quatre combinaisons et du contrat de paquets a réussi.
 Les variantes default de main (current) et testing passent à Linux 7.3.
 Current/latest reste sur la même famille et testing/latest suit toujours
 linuxPackages_latest. Les pins NVIDIA sont inchangés.
+
+## 2026-12-09 — rEFInd découplé du consommateur sans multiboot
+
+Le bundle signé comparait le rEFInd publié au binaire local, ce qui imposait
+sa compilation avec EDK2 même sans multiboot. Cette comparaison rejoint
+`signed.verifiedBuild` ; les contrôles de hash, certificat et signature du
+bundle restent actifs côté consommateur. La CI vérifie déjà que la signature
+ne modifie pas le contenu PE des trois images.
+
+`boot-tools` n’embarque plus les assets multiboot par défaut. La variante
+`boot-tools-multiboot` les fournit ; le module NixOS la sélectionne uniquement
+avec `glf.multiboot.enable = true`. Les commandes de retrait et de nettoyage
+restent disponibles sans assets. La reproduction du test VM utilise désormais
+la variante complète. Aucun changement de GLF-OS ni déploiement sur l’hôte.
+
+Validation : 36 tests Python ciblés réussis (consommateur signé, multiboot,
+configuration installateur, menus, migration du démarrage et variantes noyau).
+Le test consommateur vérifie les dépendances Nix et le refus d’un rEFInd
+différent pendant l’audit. Évaluation de `checks.x86_64-linux.multiboot-module`
+réussie avec le lock local, sans build, avec assertions sur les dépendances
+des installateurs activé/désactivé. `git diff --check` propre. Aucun build
+de noyau, test VM, signature de production ou publication effectué.

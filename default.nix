@@ -20,6 +20,7 @@ in rec {
   refind = callPackage ./pkgs/refind {};
   multiboot-assets = callPackage ./pkgs/multiboot-assets { inherit refind; };
   boot-tools = callPackage ./pkgs/boot-tools { multibootAssets = multiboot-assets; };
+  boot-tools-multiboot = boot-tools.override { withMultiboot = true; };
   nixosModule = ./modules/multiboot.nix;
   secureboot-certificate = callPackage ./pkgs/secureboot-certificate {};
   signed = if signedReleaseFile == null then null else callPackage ./pkgs/signed {

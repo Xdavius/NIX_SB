@@ -41,7 +41,7 @@
     in {
       legacyPackages.${system} = sb;
       packages.${system} = {
-        inherit (sb) kernel certificates boot-tools rocky-shim secureboot-certificate nvidia refind multiboot-assets;
+        inherit (sb) kernel certificates boot-tools boot-tools-multiboot rocky-shim secureboot-certificate nvidia refind multiboot-assets;
         base-kernel = sb.kernelPackages.kernel;
         modules-tree = sb.modulesTree;
         default = sb.kernel;

@@ -2,6 +2,7 @@
 let
   cfg = config.glf.multiboot;
   sb = config.glf.secureboot.packageSet;
+  bootTools = sb.boot-tools.override { withMultiboot = cfg.enable; };
   installConfig = pkgs.writeText "glf-secureboot-install.json" (builtins.toJSON {
     esp = config.boot.loader.efi.efiSysMountPoint;
     certificate = "${sb.secureboot-certificate}/share/secureboot/GLF.pem";
@@ -54,10 +55,10 @@ in {
       boot.loader.external = {
         enable = true;
         installHook = pkgs.writeShellScript "glf-install-boot" ''
-          exec ${sb.boot-tools}/bin/glf-secureboot-install --config ${installConfig} "$1"
+          exec ${bootTools}/bin/glf-secureboot-install --config ${installConfig} "$1"
         '';
       };
-      environment.systemPackages = [ sb.boot-tools ];
+      environment.systemPackages = [ bootTools ];
       environment.etc."secureboot/install.json".source = installConfig;
       environment.etc."secureboot/GLF.pem".source = "${sb.secureboot-certificate}/share/secureboot/GLF.pem";
       environment.etc."secureboot/GLF.cer".source = "${sb.secureboot-certificate}/share/secureboot/GLF.cer";

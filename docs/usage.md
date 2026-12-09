@@ -42,6 +42,9 @@ Les définitions individuelles restent importables avec callPackage ; pour un
 driver, utiliser `sb.kernelPackages.callPackage` afin de garder le même noyau.
 
 `sb.boot-tools` fournit glf-secureboot-install, sans réseau ni signature locale.
+Les assets du menu sont disponibles dans `sb.boot-tools-multiboot` (équivalent à
+`sb.boot-tools.override { withMultiboot = true; }`). Le module NixOS choisit cette
+variante automatiquement si `glf.multiboot.enable` est activé.
 Avec signedReleaseFile, sb.signed expose bundle, kernel et bootloader.
 Voir [le guide complet](../integration-glfos.md) pour les métadonnées v2.
 La flake propose aussi base-kernel, kernel, certificates, modules-tree et les

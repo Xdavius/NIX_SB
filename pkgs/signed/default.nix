@@ -44,8 +44,6 @@ let
     python3 - <<'PY'
 from signing_protocol import pe_content
 from pathlib import Path
-if Path('refind_x64.efi').exists():
-    assert pe_content('refind_x64.efi') == pe_content('${refind}/share/efi/refind_x64.efi'), 'rEFInd incompatible'
 assert Path('store-paths.txt').read_text().splitlines()[0] == ${builtins.toJSON expectedKernel}, 'Noyau incompatible avec cette revision'
 assert pe_content('systemd-bootx64.efi') == pe_content('${systemd}/lib/systemd/boot/efi/systemd-bootx64.efi'), 'Chargeur incompatible'
 PY
@@ -60,7 +58,10 @@ in {
     export PYTHONPATH=${../boot-tools/src}
     python3 - <<'PYVERIFY'
 from signing_protocol import pe_content
+from pathlib import Path
 assert pe_content('${bundle}/kernel.efi') == pe_content('${kernel}/bzImage'), 'Noyau incompatible avec cette revision'
+if Path('${bundle}/refind_x64.efi').exists():
+    assert pe_content('${bundle}/refind_x64.efi') == pe_content('${refind}/share/efi/refind_x64.efi'), 'rEFInd incompatible'
 PYVERIFY
     touch "$out"
   '';
