@@ -219,28 +219,29 @@ les protections de l’ESP et les commandes de nettoyage.
 ```nix
 boot.kernelPackages = sb.kernelPackages;
 boot.kernelParams = [ "module.sig_enforce=1" "lockdown=integrity" ];
-boot.extraModulePackages = [ sb.drivers.hid-fanatecff sb.drivers.xonedo ];
+boot.extraModulePackages = [ sb.drivers.hid-fanatecff sb.drivers.xone ];
 services.udev.packages = [ sb.drivers.hid-fanatecff ];
 ```
 
-Cet exemple sélectionne seulement Fanatec et xonedo. Adapter les choix de
+Cet exemple sélectionne seulement Fanatec et xone. Adapter les choix de
 `glf-apps` au matériel :
 
 | Pilote | Référence |
 | --- | --- |
 | Fanatec | `sb.drivers.hid-fanatecff` |
 | Logitech force feedback | `sb.drivers.new-lg4ff` |
-| Xbox xone ou xonedo | `sb.drivers.xone` **ou** `sb.drivers.xonedo` |
+| Xbox filaire et dongle | `sb.drivers.xone` |
 | Xbox Bluetooth | `sb.drivers.xpadneo` |
-| xpad sans Xbox One | `sb.drivers.xpad-noone` |
 | Périphériques Razer | `sb.drivers.openrazer` |
 | Thrustmaster | `sb.drivers.hid-tmff2` |
 | Caméra virtuelle | `sb.drivers.v4l2loopback` |
 
-Ne pas installer tout le catalogue : xone et xonedo sont des alternatives avec
-les mêmes noms de modules. Conserver les règles udev, firmwares, services et
-blacklists nécessaires ; retirer les dépendances concurrentes qui ajoutent une
-autre version du même pilote. Les noms du catalogue ne sont pas toujours ceux
+Installer seulement les pilotes nécessaires. `xone` 0.6.2 cohabite avec le
+`xpad` natif : ne pas bloquer `xpad`, désactiver `hardware.xpad-noone` et ajouter
+`softdep xpad pre: xone_wired` à la configuration modprobe. Garder la blacklist
+`mt76x2u`, le firmware Xbox et les services nécessaires. Les anciens modules
+NixOS `hardware.xone` doivent être adaptés à cette politique.
+Retirer les dépendances concurrentes qui ajoutent une autre version du même pilote. Les noms du catalogue ne sont pas toujours ceux
 de `modprobe`.
 
 Pour le profil NVIDIA :

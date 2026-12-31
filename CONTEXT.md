@@ -1,3 +1,14 @@
+# Décision du 31 décembre 2026 : migration Xbox
+
+- xone 0.6.2 est empaqueté localement dans pkgs/drivers/xone avec tag et hash fixes.
+- xonedo et xpad-noone sont retirés du catalogue, désormais composé de huit drivers.
+- GLF-OS adapte son module hardware.xone : xpad natif conservé, priorité à
+  xone_wired, mt76x2u bloqué et firmware Xbox conservé. Cette modification
+  inter-dépôts est explicitement demandée et remplace les anciennes restrictions
+  de périmètre ci-dessous.
+- Publier le nouveau catalogue signé avant le déploiement du consommateur migré.
+- Les sections suivantes sont historiques ; elles ne valident pas cette migration.
+
 # Décision actuelle : centre noyau et drivers GLF
 
 NIX_SB gère le choix du noyau depuis nixpkgs, les drivers GLF et la signature.

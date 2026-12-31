@@ -43,11 +43,9 @@ Catalogue approuvé, issu du relevé GLF-OS `develop` et des ajouts demandés :
 | hid-fanatecff | locale | volants Fanatec |
 | new-lg4ff | locale | volants Logitech |
 | hid-tmff2 | nixpkgs | volants Thrustmaster |
-| xone | nixpkgs | manettes Xbox |
+| xone | locale, version 0.6.2 | manettes Xbox filaires et dongle Wireless |
 | xpadneo | nixpkgs | manettes Xbox Bluetooth |
-| xpad-noone | nixpkgs | variante xpad sans prise en charge Xbox One |
 | openrazer | nixpkgs | périphériques Razer |
-| xonedo | locale | variante xone pour dongle Xbox Wireless |
 | v4l2loopback | nixpkgs avec DEPMOD=true | caméra virtuelle OBS |
 | nvidia-open | pin local, sauf testing/latest qui suit nixpkgs | GPU NVIDIA, open=true |
 
@@ -72,35 +70,34 @@ uniquement pour les paquets dont le nom commence par nvidia. Un consommateur
 via callPackage doit configurer son nixpkgs en conséquence. L’évaluation ne
 valide pas le téléchargement des sources, la compilation ni le matériel.
 
-Ce catalogue approuve dix drivers ; il n’impose pas de tous les activer.
+Ce catalogue approuve huit drivers ; il n’impose pas de tous les activer.
 La fixture de test les agrège tous pour vérifier la cohérence des certificats.
 
-## xonedo
+## xone 0.6.2 et xpad natif
 
-Ajout local de [OpenGamingCollective/xonedo](https://github.com/OpenGamingCollective/xonedo),
-commit `982cbcb019ae4d2bee5ae69385223409ee555c88`.
-Le build utilise directement Kbuild et modules_install pour
-préserver kmodigest, sans exécuter les scripts DKMS ou télécharger un firmware
-pendant l’installation.
+`pkgs/drivers/xone/default.nix` épingle la release officielle
+[dlundqvist/xone v0.6.2](https://github.com/dlundqvist/xone/releases/tag/v0.6.2)
+et son hash. Ce paquet local remplace `kernelPackages.xone` du channel pour les
+quatre combinaisons stable/testing et default/latest. Il comprend le transport
+filaire et le dongle, utilise Kbuild et conserve les certificats `.ko.cer`.
+Aucun script DKMS, téléchargement de firmware ou changement modprobe n’est
+exécuté pendant son installation.
 
-xonedo vise le dongle Xbox Wireless et conserve xpad. Ses modules portent les
-mêmes noms `xone_*` que xone : choisir xone OU xonedo sur un poste, pas les deux.
-Les fichiers xonedo sont installés dans `extra/xonedo` pour éviter les collisions
-de chemins dans le catalogue de confiance commun. Ce catalogue approuve les deux
-variantes ; son index depmod ne doit pas servir à choisir la variante du poste.
-La fixture de test n’est pas une configuration matérielle à déployer.
-Le firmware du dongle et l’activation restent à gérer côté consommateur.
-La compilation et l’agrégation réelles restent à valider lors des tests lourds.
+Les entrées `xonedo` et `xpad-noone` sont retirées. Le module `xpad` fourni par
+le noyau prend en charge les autres manettes ; `xone_wired` doit être chargé
+avant lui avec `softdep xpad pre: xone_wired`. Seul `mt76x2u` reste en blacklist.
+Cette politique et le firmware Xbox sont configurés côté GLF-OS. Mettre à jour
+le paquet seul ne corrige pas les anciens modules NixOS, qui bloquent encore
+`xpad` et activent `hardware.xpad-noone`.
 
-## xpad-noone et openrazer
+Le catalogue et le noyau signé doivent être publiés avant de déployer le
+consommateur GLF-OS migré. Les anciennes archives gardent leurs propres sources
+et certificats ; elles ne gagnent pas le nouveau pilote rétroactivement.
+`xpadneo`, utilisé pour les manettes Bluetooth, reste dans le catalogue.
 
-Ces deux entrées réutilisent `kernelPackages.xpad-noone` et
-`kernelPackages.openrazer` du noyau sélectionné, avec les versions et sources
-fixées par le channel résolu. Leur ajout étend l’arbre des modules et la collecte
-des certificats ; il ne les active pas automatiquement sur les postes.
+## OpenRazer
 
-xpad-noone fournit une variante de xpad sans prise en charge Xbox One.
-Son activation côté NixOS implique de mettre le module natif `xpad` en blacklist.
-OpenRazer fournit les modules Razer ; son daemon, ses règles udev et les droits
-utilisateurs restent à configurer côté consommateur. Le paquet du catalogue
-peut être fourni à `hardware.openrazer.packages.kernel`.
+L’entrée réutilise `kernelPackages.openrazer` du noyau sélectionné. Elle étend
+l’arbre des modules et la collecte des certificats sans activer le matériel.
+Le daemon, les règles udev et les droits utilisateurs restent à configurer côté
+consommateur. Le paquet peut être fourni à `hardware.openrazer.packages.kernel`.

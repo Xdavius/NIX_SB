@@ -6,13 +6,10 @@
     "path": "./new-lg4ff"
   },
   "xone": {
-    "package": "xone"
+    "path": "./xone"
   },
   "xpadneo": {
     "package": "xpadneo"
-  },
-  "xpad-noone": {
-    "package": "xpad-noone"
   },
   "openrazer": {
     "package": "openrazer"
@@ -25,8 +22,5 @@
   },
   "nvidia-open": {
     "path": "./nvidia"
-  },
-  "xonedo": {
-    "path": "./xonedo"
   }
 }

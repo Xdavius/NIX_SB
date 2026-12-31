@@ -96,7 +96,7 @@ nix build "path:$PWD#testing-boot-tools-multiboot" --no-update-lock-file --out-l
 nix develop "path:$PWD#testing-vm" --no-update-lock-file --command env \
   GLF_VM_REFIND="$PWD/result-multiboot/share/efi/refind_x64.efi" \
   GLF_VM_INSTALLER="$PWD/result-multiboot-tools/bin/glf-secureboot-install" \
-  GLF_VM_BOOT_MODE=split GLF_VM_VARIANT=xonedo \
+  GLF_VM_BOOT_MODE=split GLF_VM_VARIANT=xone \
   python3 tests/test_uefi.py result-validation/bzImage
 ```
 
