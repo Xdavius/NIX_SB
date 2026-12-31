@@ -69,3 +69,29 @@ class ReleaseNeededTests(unittest.TestCase):
                                     cwd=work, env={**env, 'MOCK_EXIT': '1'}, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(output.read_text(), '')
+            # A partial publication is retried even when its target pins did not
+            # move. Once all four variants are current, rebuilding can stop.
+            mock.write_text('#!/bin/sh\nif [ "$1" = api ]; then\ncase "$2" in */latest) cat latest.json ;; *) cat releases.json ;; esac\nelse cat publication.json; fi\n')
+            (work / 'releases.json').write_text(json.dumps([[{
+                'tag_name': tag, 'draft': False,
+                'assets': assets + [{'name': 'publication.json'}],
+            }]]))
+            (work / 'latest.json').write_text(json.dumps({
+                'tag_name': tag, 'draft': False,
+                'assets': assets + [{'name': 'publication.json'}],
+            }))
+            publication = {'version': 1,
+                'target': {'commit': 'c' * 40, 'channels': release_channels(lock)},
+                'variants': {suffix: {'status': 'updated'} for suffix in
+                             ('default', 'latest', 'testing-default', 'testing-latest')}}
+            for status, candidate, needed in [('retained', 'c', 'true'),
+                                               ('updated', 'c', 'false'),
+                                               ('updated', 'd', 'true')]:
+                publication['variants']['testing-latest']['status'] = status
+                (work / 'publication.json').write_text(json.dumps(publication))
+                output.write_text('')
+                result = subprocess.run(['bash', str(ROOT / 'ci/release-needed.sh')], cwd=work,
+                    env={**env, 'GITHUB_REF_NAME': 'main', 'GITHUB_SHA': candidate * 40},
+                    capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(output.read_text(), f'needed={needed}\n')
