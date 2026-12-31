@@ -76,6 +76,7 @@ jobs:
   publish:
     needs: [resolve, current, testing]
     if: >-
+      always() && !cancelled() && needs.resolve.result == 'success' &&
       github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
       github.ref_protected && vars.GLF_SIGNING_ENABLED == 'true' &&
       needs.resolve.outputs.needed == 'true'
@@ -88,9 +89,17 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
+          name: resolved-lock
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
           pattern: signed-*-${{ github.sha }}
           merge-multiple: true
           path: dist/release/
+      - name: Conserver les dernieres archives valides des variantes en echec
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m ci.assemble_release
       - name: Publier les quatre archives dans la release Latest
         env:
           GH_TOKEN: ${{ github.token }}

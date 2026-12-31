@@ -11,6 +11,8 @@ import tempfile
 repo = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(repo))
 from ci.release_tag import release_channels
+from ci.release_bundle import validate_bundle
+from ci.assemble_release import assemble
 
 lock = (repo / 'flake.lock').read_text()
 channels = release_channels(json.loads(lock))
@@ -32,7 +34,7 @@ with tempfile.TemporaryDirectory(prefix="glf-sign-test-") as temp:
     unsigned.mkdir(parents=True)
     for name in ("kernel.efi", "refind_x64.efi", "systemd-bootx64.efi", "shimx64.efi", "mmx64.efi"):
         shutil.copyfile(stub, unsigned / name)
-    (unsigned / "release.json").write_text(json.dumps({"commit": "a" * 40, "branch": "Rising", "profile": "current", "channels": channels["current"]}))
+    (unsigned / "release.json").write_text(json.dumps({"commit": "a" * 40, "branch": "main", "profile": "current", "channels": channels["current"]}))
     (unsigned / "modules.cer").write_bytes(b"fixture-certificates")
     (unsigned / "bundle.sha256").write_text("fixture\n")
     (unsigned / "nix-closure.json").write_text("{}")
@@ -123,6 +125,34 @@ in signed.bundle
         run(['bash', str(repo / 'ci/package-release.sh')], env={**env, 'GITHUB_REPOSITORY': 'Xdavius/NIX_SB'})
     run([sys.executable, '-m', 'ci.release_bundle', 'dist/release', 'Xdavius/NIX_SB'],
         env={**env, 'PYTHONPATH': str(repo)})
+    # Real signed archives: keep the previous testing/latest byte for byte while
+    # publishing three newer manifests, then import the retained variant in Nix.
+    previous = Path('dist/previous')
+    shutil.copytree('dist/release', previous)
+    previous_tag = validate_bundle(previous, 'Xdavius/NIX_SB')
+    shutil.rmtree('dist/release')
+    for profile, variant in (('current', 'default'), ('current', 'latest'), ('testing', 'default')):
+        metadata.update(commit='b' * 40, profile=profile, kernelVariant=variant, channels=channels[profile])
+        (signed / 'release.json').write_text(json.dumps(metadata))
+        (signed / 'SHA256SUMS').write_text(''.join(
+            f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+            for path in sorted(signed.iterdir()) if path.name != 'SHA256SUMS'
+        ))
+        run(['bash', str(repo / 'ci/package-release.sh')], env={**env, 'GITHUB_REPOSITORY': 'Xdavius/NIX_SB'})
+    tag, publication = assemble('dist/release', previous, 'Xdavius/NIX_SB', 'b' * 40, channels, previous_tag)
+    assert validate_bundle('dist/release', 'Xdavius/NIX_SB') == tag
+    retained = Path('dist/release/glf-secureboot-testing-latest.tar.gz')
+    assert retained.read_bytes() == (previous / retained.name).read_bytes()
+    assert publication['variants']['testing-latest']['status'] == 'retained'
+    descriptor = json.loads(Path('dist/release/release-testing-latest.json').read_text())
+    assert descriptor['commit'] == 'a' * 40
+    descriptor['url'] = 'file://' + run(['nix', 'store', 'add-file', str(retained.resolve())]).strip()
+    (fixture / 'release.json').write_text(json.dumps(descriptor))
+    shutil.copyfile(retained, fixture / 'archive.tar.gz')
+    expression = (fixture / 'check.nix').read_text().replace('releaseFile = ./release.json;',
+        'releaseFile = ./release.json; kernelVariant = "latest"; channelProfile = "testing";')
+    (fixture / 'check.nix').write_text(expression)
+    run(['nix', 'build', '--file', str(fixture / 'check.nix'), '--no-link'])
     run(["bash", str(repo / "ci/attic-mock.sh")])
     report = json.loads(Path("dist/attic-mock.json").read_text())
     assert report["mode"] == "mock" and report["uploaded"] is False
