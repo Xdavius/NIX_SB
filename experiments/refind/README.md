@@ -1,3 +1,6 @@
+> Rapport historique : la variante xonedo décrite ici a été retirée.
+> Pour le parcours actuel avec xone, voir `docs/MULTIBOOT.md`.
+
 # Essai rEFInd : ouvrir les générations avec Entrée
 
 Branche `experiment/refind-generation-submenu`. Le prototype est maintenant intégré au paquet

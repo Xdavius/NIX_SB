@@ -27,10 +27,6 @@
         specialArgs = { inherit sb; };
         modules = [ ./tests/fixtures/machine.nix ];
       };
-      variantModules = excluded: pkgs.callPackage ./pkgs/modules-tree {
-        inherit (sb) kernelPackages;
-        approvedModules = builtins.removeAttrs sb.drivers [ excluded ];
-      };
       testEnvironment = {
         GLF_TEST_NIXPKGS = nixpkgs.outPath;
         GLF_TEST_BOOT = "${pkgs.systemd}/lib/systemd/boot/efi/systemd-bootx64.efi";
@@ -65,8 +61,7 @@
           packages = with pkgs; [ python3 qemu_test python3Packages.virt-firmware
             openssl sbsigntool cpio gzip zstd dosfstools mtools coreutils kmod ];
           GLF_VM_MODULES = "${sb.modulesTree}";
-          GLF_VM_MODULES_XONE = "${variantModules "xonedo"}";
-          GLF_VM_MODULES_XONEDO = "${variantModules "xone"}";
+          GLF_VM_MODULES_XONE = "${sb.modulesTree}";
           GLF_VM_FIRMWARE = "${pkgs.OVMFFull.fd}/FV";
           GLF_VM_BUSYBOX = "${pkgs.pkgsStatic.busybox}/bin/busybox";
         });

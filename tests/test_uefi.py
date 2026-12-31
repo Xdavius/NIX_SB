@@ -27,12 +27,13 @@ reject_kernel = os.environ.get("GLF_VM_CORRUPT_KERNEL", "0") == "1"
 if reject_kernel and boot_mode != "split":
     raise ValueError("GLF_VM_CORRUPT_KERNEL exige le mode split")
 variant = os.environ.get("GLF_VM_VARIANT", "catalogue")
-if variant not in ("catalogue", "xone", "xonedo"):
-    raise ValueError("GLF_VM_VARIANT: catalogue, xone ou xonedo attendu")
+if variant not in ("catalogue", "xone"):
+    raise ValueError("GLF_VM_VARIANT: catalogue ou xone attendu")
 modules = os.environ["GLF_VM_MODULES" if variant == "catalogue" else "GLF_VM_MODULES_" + variant.upper()]
 drivers = ('hid-fanatec', 'hid-logitech-new')
 if variant != "catalogue":
-    drivers += ('hid_tmff_new', 'hid_xpadneo', 'v4l2loopback', 'xone_dongle', 'xone_gip_gamepad')
+    drivers += ('hid_tmff_new', 'hid_xpadneo', 'v4l2loopback', 'xone_dongle',
+                'xone_gip_gamepad', 'xone_wired', 'xpad')
 
 with tempfile.TemporaryDirectory(prefix="glf-uefi-") as temp:
     root = Path(temp)

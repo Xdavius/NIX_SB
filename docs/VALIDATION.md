@@ -1,3 +1,26 @@
+# Migration xone 0.6.2 — 31 décembre 2026
+
+- Builds ciblés du paquet local réussis sur Linux 7.3.7 (stable) et 7.4.0
+  (testing/latest). Neuf modules, dont xone_wired et xone_dongle, et neuf
+  certificats `.ko.cer` dans chaque sortie. Vermagic vérifiée.
+- `xpad` est présent comme module natif (`CONFIG_JOYSTICK_XPAD=m`) dans les
+  deux noyaux ; aucune reconstruction du noyau n’a été lancée.
+- Contrat Nix du catalogue évalué pour les quatre combinaisons profil/variante ;
+  suite CI légère réussie, y compris les signatures avec une clé jetable.
+- Évaluation du consommateur GLF-OS avec le paquet local : priorité à
+  xone_wired, xpad non bloqué, xpad-noone désactivé même pour une ancienne
+  configuration, firmware conservé, ancienne archive xone 0.5.8 refusée.
+- Aucun test matériel, chargement de module sur l’hôte, test VM, signature de
+  production ou publication effectués. Publier NIX_SB avant de déployer GLF-OS.
+- Logs locaux non versionnés : `dist/xone-build/linux-7.3.7.log` et
+  `dist/xone-build/linux-7.4.log`. Le lock testing de contrôle est conservé
+  dans `dist/xone-build/flake.lock`.
+
+## Rapports antérieurs
+
+> Historique antérieur à la migration xone 0.6.2. Les résultats et commandes
+> xonedo ci-dessous décrivent les anciennes versions ; cette variante a été retirée.
+
 # Validation réelle — 22 octobre 2026
 
 Ce compte rendu décrit les versions testées à cette date, dont NVIDIA 615.71.09.
