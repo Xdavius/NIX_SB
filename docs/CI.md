@@ -25,9 +25,11 @@ La signature exige une branche protégée autorisée dans l’environnement
 pour les deux profils. Le job de publication a contents:write sans clé privée.
 Le shim Rocky est conservé intact ; noyau, systemd-boot et rEFInd sont signés GLF.
 
-Le tag `secureboot-bundle-HASH_BRANCHE-COMMIT-HASH_CHANNELS` identifie une release
-commune aux deux profils. Chaque descripteur indique son profil, sa variante, son
-URL et ses hashes. Son manifeste indique le dépôt channels et les pins résolus.
+Le tag `secureboot-bundle-HASH_BRANCHE-COMMIT-HASH_ARCHIVES` identifie une release
+commune aux deux profils. Le commit du tag identifie la tentative de publication ;
+chaque archive conserve son propre commit de construction. L’empreinte porte sur
+les commits, channels et hashes des quatre archives effectivement publiées.
+Chaque descripteur indique son profil, sa variante, son URL et ses hashes. Son manifeste indique le dépôt channels et les pins résolus.
 La release est marquée « Latest » après l'upload complet des quatre archives et
 de leurs métadonnées. Les descripteurs stables conservent leurs noms pour
 `glf-update`. Les fichiers testing utilisent le suffixe `testing-default` ou
@@ -58,17 +60,20 @@ verifie les liens `follows` et transmet exactement ce lock aux jobs de validatio
 construction et signature. Les commandes utilisent `path:$PWD` afin que Nix
 inclue ce fichier ignore par Git. Aucun rafraichissement entre ces etapes.
 
-L'identité d'une release comprend la branche, le commit NIX_SB et une empreinte
-des révisions des deux channels et de leurs pins nixpkgs. Si cette release publique existe deja,
-les controles sont executes mais le build, la signature et la publication sont
-omis. Une erreur de l'API GitHub fait echouer le controle. Un changement du channel
+Le candidat CI comprend le commit NIX_SB et les révisions résolues des deux
+channels. `publication.json` enregistre ce candidat et l’état de chaque variante.
+Si la dernière publication correspond au candidat et que ses quatre variantes
+ont été actualisées, les contrôles sont exécutés mais les builds, signatures et
+publication sont omis. Une publication partielle est toujours réessayée : la
+présence de l’ancienne archive ne doit pas masquer l’échec de son remplacement. Une erreur de l'API GitHub fait echouer le controle. Un changement du channel
 peut donc produire une nouvelle release au meme commit NIX_SB, sans PR ni commit
 automatique. Les definitions locales des pilotes restent maintenues dans le depot.
 
 Le lock utilise est conserve dans chaque archive signee ; les quatre manifestes `build-*.json` tracent les
 revisions. Pour reproduire une release, utiliser son commit NIX_SB et extraire
 son `flake.lock` a la racine avant d'executer les commandes avec `path:$PWD`.
-GLF-OS doit utiliser les memes revisions de channels pour consommer cette release.
+GLF-OS utilise les sources et pins propres à chaque archive, même lorsqu’une
+variante conservée provient d’une publication antérieure.
 La surveillance ne modifie aucun fichier GLF-OS.
 
 Pour resoudre les channels manuellement puis lancer les controles :
@@ -101,8 +106,14 @@ logs, les versions Linux et NVIDIA et le lock résolu. Il tourne chaque jour
 
 Le job `resolve` fournit le même lock aux quatre combinaisons. Chaque parcours
 valide, construit, signe et prépare son archive. Le job `publish` utilise
-`contents:write` et attend les quatre signatures. Il vérifie l'identité des builds,
-les pins, les URLs et les hashes avant de créer le brouillon.
+`contents:write` et attend la fin des quatre parcours, y compris leurs échecs.
+Il assemble les sorties signées réussies et reprend dans la précédente Latest
+les variantes sans nouvel artefact signé. Chaque reprise recopie l’archive et
+son manifeste sans les modifier ; seul le descripteur externe est réadressé
+vers la nouvelle release. Le marqueur `bundleVersion = 3` autorise des commits
+et des pins différents entre variantes, tout en conservant le descripteur v2
+consommé par NIX_SB. L’empreinte du tag couvre ces quatre identités complètes.
+Tous les hashes et couples descripteur/manifeste sont vérifiés avant publication.
 
 | Profil / noyau | Archive | Descripteur | Manifeste |
 | --- | --- | --- | --- |
@@ -111,8 +122,20 @@ les pins, les URLs et les hashes avant de créer le brouillon.
 | Testing / default | `glf-secureboot-testing-default.tar.gz` | `release-testing-default.json` | `build-testing-default.json` |
 | Testing / latest | `glf-secureboot-testing-latest.tar.gz` | `release-testing-latest.json` | `build-testing-latest.json` |
 
-La release devient publique après les douze uploads. La détection refuse une
-release publique incomplète. Les anciens formats de tags restent reconnus par
+La release devient publique après les douze uploads et celui de `publication.json`.
+Ce dernier et les notes de release distinguent les archives actualisées et
+conservées, avec leurs commits. Le résumé du job reprend ce tableau. Une variante
+en échec reste rouge et le statut global obligatoire `validate` reste en échec,
+même si `publish` réussit. Les protections de branche et conditions de signature
+restent exigées.
+
+Sans aucune nouvelle sortie signée, Latest ne change pas. Une première publication
+exige quatre variantes réussies. Un téléchargement précédent impossible, un
+artefact frais incomplet ou corrompu, un mauvais profil ou de mauvais pins font
+échouer l’assemblage ; ils ne sont pas remplacés silencieusement. Réessayer une
+composition déjà publiée ne la modifie pas. Les archives conservées sont hébergées
+dans la nouvelle release : la rétention des anciennes releases ne les casse pas.
+La détection refuse une release publique incomplète. Les anciens formats de tags restent reconnus par
 la rétention globale de sept releases.
 
 ## Sélection NVIDIA par canal et variante
