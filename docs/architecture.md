@@ -3,7 +3,12 @@
 NIX_SB contient des paquets, sans dépendance vers le code GLF-OS. Le choix de `kernelPackages` est centralisé dans `pkgs/kernel/kernel.json`, avec une
 révision nixpkgs choisie par les channels GLF-OS. La CI doit reprendre cet ensemble.
 GLF-OS référence les sources dans glf-apps (flake = false) et appelle les paquets
-via callPackage ; la flake interne NIX_SB n’est pas son interface.
+via callPackage ; la flake interne de développement NIX_SB n’est pas son interface.
+La branche indépendante `publish` contient un index et une flake minimale générée
+qui associent les sources exactes aux artefacts vérifiés. GLF-OS verrouille cet
+ensemble et les pins des channels depuis une même publication, sans consulter
+l’alias Latest de GitHub. Voir [CI](CI.md) pour la mise à jour atomique et
+la rétention glissante de 168 heures.
 
 ```text
 kernelPackages.kernel + drivers du catalogue

@@ -25,8 +25,11 @@ Exemple documentaire uniquement, sans modification GLF-OS. La configuration
 complète doit ajouter les paramètres de vérification et l’installation depuis
 la publication signée décrits dans integration-glfos.md à la racine. L’initrd et le matériel restent propres au poste.
 
-Pour GLF-OS, référencer NIX_SB comme source `flake = false` dans la sous-flake
-`glf-apps`, puis appeler `default.nix` avec `callPackage` dans son overlay.
+Pour GLF-OS, la sous-flake `glf-apps/glf-kernel-center` suit l’index sur `publish`.
+Il référence ensemble la source `flake = false` au SHA publié et ses métadonnées.
+Le résolveur de GLF-OS actualise automatiquement le lock et les pins des channels ;
+l’overlay appelle `default.nix` avec `callPackage`. Aucun descripteur manuel
+n’est nécessaire dans le parcours `glf-update`.
 Les modules utilisent `pkgs.glf-kernel-center` ; ils n’importent pas la flake NIX_SB.
 `channels-glfos` reste responsable de nixpkgs et nixpkgs-unstable par version.
 L’import ne télécharge pas un autre nixpkgs et ne lit pas le lock NIX_SB.

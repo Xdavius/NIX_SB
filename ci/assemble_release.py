@@ -81,7 +81,11 @@ def main():
         previous = None
         previous_tag = None
         if len(fresh) < 4:
-            result = subprocess.run(['gh', 'api', f'repos/{repository}/releases/latest'],
+            from ci.publish_index import read_index
+            _, index = read_index(repository)
+            if index is None:
+                raise ValueError('Aucune publication indexée pour conserver une variante')
+            result = subprocess.run(['gh', 'api', f"repos/{repository}/releases/tags/{index['latest']}"],
                                     check=True, capture_output=True, text=True)
             release = json.loads(result.stdout)
             previous_tag = release['tag_name']

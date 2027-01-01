@@ -1,3 +1,29 @@
+# Index de publication — 1 janvier 2027
+
+- Suite légère `ci/check.sh` réussie : évaluations Nix, actionlint, shellcheck,
+  123 tests Python et parcours de signature/archive/import Nix avec une clé jetable.
+- Publication simulée : fichiers de variantes et métadonnées v3 requis,
+  vérification des téléchargements
+  avant l’index, reprise d’une indexation échouée sans upload, conflit et erreurs
+  API interdisant le nettoyage, reprise du nettoyage sans nouveau commit.
+- Intégration du main actuel : assemblage v3 conservé, candidat exact vérifié,
+  refus d’indexer une variante retenue après échec, récupération d’une release
+  publique non indexée sans nouvel upload et détection sans GitHub Latest.
+- Rétention : toutes les entrées dans les 168 heures, frontière exacte incluse,
+  plusieurs publications par jour ou par commit, dernière fonctionnelle préservée
+  même expirée, ancien pipeline incapable de remplacer une annonce récente.
+- Test Git/Nix natif sur des dépôts temporaires locaux : main avance sans annonce,
+  le consommateur verrouille toujours l’ancienne source et ses métadonnées ; un
+  avancement de publish ne modifie pas le lock existant, puis une mise à jour
+  sélectionne ensemble la nouvelle source, l’index et les métadonnées. Les
+  alias de compatibilité peuvent être surchargés par un ancien résolveur sans
+  changer la publication réellement consommée.
+- GLF-OS : 91 tests Secure Boot réussis, avec vérifications du snapshot d’index,
+  des hashes des manifestes, du commit exact et de la préservation du lock en échec.
+- Aucun build noyau, VM, publication distante, nettoyage réel ou signature de
+  production. La création effective de publish et ses règles GitHub restent
+  à vérifier au déploiement, avant la migration du consommateur GLF-OS.
+
 # Migration xone 0.6.2 — 31 décembre 2026
 
 - Builds ciblés du paquet local réussis sur Linux 7.3.7 (stable) et 7.4.0
