@@ -55,6 +55,15 @@ def write_index(repository, previous_revision, index):
         'message': f"Publication vérifiée : {index['latest']}",
         'tree': tree['sha'], 'parents': [previous_revision] if previous_revision else [],
     })
+    # La protection de publish exige cette validation sur le SHA exact de
+    # l'index, émise par GitHub Actions. Un échec laisse la référence intacte.
+    status = {
+        'state': 'success', 'context': 'publish-index-verified',
+        'description': 'Artefacts publiés et index vérifiés',
+    }
+    if os.environ.get('GITHUB_RUN_ID'):
+        status['target_url'] = f"https://github.com/{repository}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+    api(repository, f"statuses/{commit['sha']}", status)
     if previous_revision:
         # Le nouveau commit a exactement le parent lu : force=false refuse
         # un index concurrent. Aucun nettoyage ne suit un conflit.
@@ -113,9 +122,15 @@ def publish(repository, commit, sequence, build_needed, lock_file=Path('flake.lo
         directory = Path('dist/release')
         tag = validate_candidate(directory, repository, commit, channels)
         files = REQUIRED_ASSETS + (('publication.json',) if (directory / 'publication.json').exists() else ())
+        notes = ['--notes', 'Quatre archives signées GLF ; initrd local. Références dans publish/index.json.']
+        if (directory / 'publication.json').exists():
+            from ci.assemble_release import release_notes
+            notes_file = Path('dist/release-notes.md')
+            notes_file.write_text(release_notes(json.loads((directory / 'publication.json').read_text())))
+            notes = ['--notes-file', str(notes_file)]
         gh('release', 'create', tag, '--repo', repository, '--target', commit,
            '--title', f'Secure Boot GLF stable et testing {commit[:12]}',
-           '--notes', 'Quatre archives signées GLF ; initrd local. Références dans publish/index.json.',
+           *notes,
            '--draft', '--latest=false', *[str(directory / name) for name in files])
         gh('release', 'edit', tag, '--repo', repository, '--draft=false', '--latest=false')
     release = api(repository, f'releases/tags/{tag}')

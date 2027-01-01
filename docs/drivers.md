@@ -43,6 +43,7 @@ Catalogue approuvé, issu du relevé GLF-OS `develop` et des ajouts demandés :
 | hid-fanatecff | locale | volants Fanatec |
 | new-lg4ff | locale | volants Logitech |
 | hid-tmff2 | nixpkgs | volants Thrustmaster |
+| hid-t150 | nixpkgs | volants Thrustmaster T150 et TMX |
 | xone | locale, version 0.6.2 | manettes Xbox filaires et dongle Wireless |
 | xpadneo | nixpkgs | manettes Xbox Bluetooth |
 | openrazer | nixpkgs | périphériques Razer |
@@ -70,8 +71,13 @@ uniquement pour les paquets dont le nom commence par nvidia. Un consommateur
 via callPackage doit configurer son nixpkgs en conséquence. L’évaluation ne
 valide pas le téléchargement des sources, la compilation ni le matériel.
 
-Ce catalogue approuve huit drivers ; il n’impose pas de tous les activer.
+Ce catalogue approuve neuf drivers ; il n’impose pas de tous les activer.
 La fixture de test les agrège tous pour vérifier la cohérence des certificats.
+
+`hid-t150` réutilise `kernelPackages.hid-t150` pour chaque profil et variante,
+avec les sources et la version du nixpkgs du channel. Le pilote des volants
+Thrustmaster T150 et TMX rejoint l’arbre de modules et la collecte des certificats.
+Son activation et la configuration du volant restent du ressort du consommateur.
 
 ## xone 0.6.2 et xpad natif
 

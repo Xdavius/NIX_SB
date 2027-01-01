@@ -15,6 +15,7 @@ dans un `flake.lock` temporaire ; aucun rafraîchissement implicite n’a lieu p
 Le workflow `secureboot-release.yml` exécute les deux profils via `channel.yml`.
 Chaque profil vérifie et construit les variantes `default` et `latest`.
 Le statut obligatoire `validate` exige la réussite des deux profils.
+Le job `publish` dépend de `validate` : il ne démarre qu’après sa réussite.
 Sur une PR, les quatre combinaisons profil/variante passent les contrôles légers,
 sans compilation du noyau. Les builds complets sont exécutés au push sur `main` si une nouvelle release
 est nécessaire. Les commits sur `publish` ne déclenchent pas ce workflow. La signature et la publication
@@ -63,7 +64,8 @@ Le job `publish` suit ce parcours :
 3. Télécharger tous les fichiers distants et revérifier les archives, les
    hashes, les URLs, les profils, les variantes et le candidat `publication.json`.
 4. Lire l’index à un SHA précis de `publish`, ajouter l’entrée et appliquer la rétention.
-5. Créer un commit enfant de ce SHA et avancer la référence sans force-push.
+5. Créer un commit enfant de ce SHA, lui associer le statut CI
+   `publish-index-verified`, puis avancer la référence sans force-push.
 6. Vérifier la visibilité de l’index, aligner l’étiquette GitHub Latest sur sa
    sélection puis nettoyer les releases expirées non référencées.
 
@@ -116,6 +118,32 @@ pas être précréée avec le contenu de `main`. Ses règles GitHub doivent perm
 les écritures du job CI et réserver les modifications à ce circuit, sans
 force-push ni suppression de branche. Les règles de dépôt restent un réglage
 GitHub ; ce changement de code ne les applique pas à distance.
+
+## Protection de publish
+
+Deux rulesets, sans exception de contournement, ciblent seulement
+`refs/heads/publish`. Leurs définitions sont dans `.github/rulesets/` :
+
+- `publish-integrity` interdit la suppression et les force-push, y compris à la CI.
+- `publish-ci-validation` exige le statut `publish-index-verified`, avec GitHub
+  Actions comme fournisseur imposé (application 15368). Un succès de même nom
+  émis par un jeton utilisateur ne satisfait pas cette règle.
+
+Le statut est associé au SHA exact du nouveau commit d’index, après vérification
+des artefacts publiés et avant modification de la référence. Seul le job
+`publish` dispose de `statuses: write`, en plus de `contents: write`. Une erreur
+de création du statut empêche l’avancement de publish et le nettoyage.
+
+Les rulesets sont des réglages GitHub : versionner leurs JSON ne les active pas.
+Fusionner d’abord le workflow et le contrôleur émettant ce statut, puis activer
+`publish-ci-validation`. L’activer avec l’ancien contrôleur bloquerait les
+publications. Le ruleset d’intégrité peut être activé indépendamment.
+
+Cette politique accepte uniquement des commits approuvés par la CI ; elle ne
+restreint pas un seul workflow parmi tous les workflows GitHub Actions du dépôt.
+Les droits de modification des workflows et la protection de main restent donc
+la frontière de confiance. Elle évite une exception globale pour Actions, que
+GitHub refuse comme acteur de contournement sur ce dépôt personnel.
 
 ## Channels mouvants, sans lock versionne
 
