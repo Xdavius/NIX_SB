@@ -29,9 +29,9 @@ Ce dépôt fournit le paquet
 `glf-secureboot`, dont la commande d’installation ne demande aucun jeton GitHub.
 Le client `glf-secureboot-sign` et son workflow de demandes sont supprimés.
 
-## 1. Épingler une publication
+## 1. Résoudre automatiquement une publication
 
-La CI de chaque branche construit les composants. La signature exige une branche
+La CI de `main` construit les composants. La signature exige une branche
 protégée, `GLF_SIGNING_ENABLED=true` et une branche autorisée dans l’environnement
 `glf-signing-production` (actuellement main). Le shim Rocky n’est pas resigné.
 
@@ -49,88 +49,59 @@ le certificat GLF PEM/DER, les certificats des modules et les manifestes.
 Chaque descripteur porte l'URL de son archive, `archiveHash`, le hash NAR,
 la variante, le profil, la branche et le commit (format v2).
 Les quatre archives partagent le commit NIX_SB et le lock des deux channels.
-La release est rendue publique et marquée « Latest » après les quatre builds,
-les quatre signatures et l’upload des douze fichiers.
+La release est rendue publique après les quatre builds, les quatre signatures
+et l’upload des douze fichiers. La CI télécharge et vérifie ensuite ces fichiers
+avant d’annoncer leur disponibilité sur `publish`.
 
-Le tag encode la branche, le commit et les pins des deux channels. La publication
-refuse de remplacer une release existante. Le descripteur et son hash sont à
-approuver dans GLF-OS ; ne pas récupérer implicitement une URL `latest` à chaque
-évaluation. Apres chaque publication reussie, seules les 7 dernieres releases Secure Boot
-publiees sont conservees au total, avec suppression des anciennes releases,
-assets et tags. Cette limite est distincte des sept jours de retention des
-artefacts temporaires Actions.
+Le tag encode la branche, le SHA source complet et une empreinte des identités
+des quatre archives. `publication.json` conserve le candidat et l’état des variantes.
+L’index n’annonce que des candidats dont les quatre parcours ont réussi.
+La publication refuse de remplacer une release existante. `publish/index.json`
+est l’autorité pour la résolution : chaque entrée associe le commit à son tag,
+sa date de publication et aux SHA-256 des fichiers. Toutes les publications des
+168 dernières heures sont conservées, ainsi que la dernière fonctionnelle même
+plus ancienne. L’expiration concerne les fichiers distants, pas les générations
+NixOS conservées localement.
 
-## 1.1. Source référencée exclusivement dans glf-apps
+## 1.1. Intégration dans le dépôt GLF-OS
 
-[channels-glfos](https://framagit.org/gaming-linux-fr/glf-os/channels-glfos)
-est l’autorité pour les révisions `nixpkgs` et `nixpkgs-unstable` de chaque version.
-GLF-OS conserve ses entrées `glf-channels` et leurs `follows` existants. **Ne pas
-ajouter de dépendance à la flake NIX_SB ni de `nixpkgs.follows = "nix-sb/nixpkgs"`.**
-La flake de ce dépôt reste un outil interne de construction et de test.
-
-Dans `modules/glf-apps/flake.nix`, ajouter seulement une source :
+Le consommateur se trouve dans
+`glf-os/modules/glf-apps/glf-kernel-center`. Sa sous-flake déclare :
 
 ```nix
-inputs.nix-sb-source = {
-  url = "git+https://github.com/Xdavius/NIX_SB.git?ref=main";
-  flake = false;
-};
+inputs.nix-sb-publications.url = "git+https://github.com/Xdavius/NIX_SB.git?ref=publish";
 ```
 
-Le lock qui résout la sous-flake `glf-apps` fixe le commit source. Après publication,
-choisir le descripteur du profil et de la variante dans le tableau, puis versionner ce
-descripteur sous le nom local `release.json` dans `modules/glf-apps/secureboot/release.json` et
-épingler le même commit que `release.json.commit`. Les revisions exactes des channels utilisees sont disponibles dans le manifeste `build-*.json` associé
-et le lock temporaire inclus dans l’archive de la release.
+Cette branche contient uniquement l’index et une flake générée. Celle-ci référence
+la source NIX_SB avec `flake = false`, son SHA exact sur `main` et les huit fichiers
+`release-*.json` / `build-*.json` sous leur tag immuable. Elle ne contient pas les
+paquets ou les sorties de la flake de développement de NIX_SB.
 
-Dans l’overlay existant de `glf-apps`, ajouter les attributs suivants en rendant
-`nix-sb-source` accessible depuis les arguments `outputs` de la sous-flake :
+`resolve.py` lit un instantané de cet index, choisit la dernière annonce vérifiée,
+valide les métadonnées et aligne dans un lock temporaire les sources, les huit
+manifestes et le channel du profil GLF-OS. Le nouveau lock remplace l’ancien
+uniquement après vérification. Il n’y a ni descripteur à recopier manuellement,
+ni recherche via `/releases/latest`, ni suivi indépendant de `main` côté poste.
 
-```nix
-# Fragment à intégrer à l’overlay existant, pas une seconde flake GLF-OS.
-overlay = final: prev:
-  let
-    sb = prev.callPackage nix-sb-source {
-      pkgs = prev;
-      signedReleaseFile = ./secureboot/release.json;
-    };
-  in {
-    glf-kernel-center = sb;
-    glf-secureboot = sb.boot-tools;
-    glf-secureboot-certificate = sb.secureboot-certificate;
-    glf-kernel-signed = sb.signed.kernel;
-    glf-bootloader-signed = sb.signed.bootloader;
-    glf-rocky-shim = sb.rocky-shim;
-    # Remplacent les deux définitions existantes dans cet overlay :
-    new-lg4ff = sb.drivers.new-lg4ff;
-    hid-fanatek = sb.drivers.hid-fanatecff;
-  };
+Depuis le checkout **glf-os** :
+
+```sh
+python3 modules/glf-apps/glf-kernel-center/resolve.py --apply
 ```
 
-Ici `prev` est l’ensemble nixpkgs déjà choisi par GLF-OS via ses channels.
-L’agrégateur `default.nix` ne lit ni n’évalue la flake ou le lock de NIX_SB :
-il appelle les paquets locaux avec l’ensemble fourni. Utiliser le même ensemble
-pour le noyau, les pilotes et systemd ; ne pas les répartir entre stable et
-unstable sans politique explicite commune à la CI. Si le socle noyau doit venir
-d’unstable, fournir cet ensemble issu de channels dans `glf-apps` et utiliser
-exactement le même dans NIX_SB.
+`glf-update` appelle déjà ce résolveur automatiquement. L’option facultative
+`--source-commit SHA_COMPLET` permet de rechercher une révision encore présente
+dans l’index ; le parcours normal ne demande aucun SHA manuel. Les channels
+restent l’autorité pour les versions nixpkgs : le résolveur utilise leurs
+révisions enregistrées par la publication sélectionnée.
 
-Les modules GLF-OS consomment ensuite l’overlay, sans connaître la source NIX_SB :
+L’overlay appelle ensuite `default.nix` via `callPackage`, avec le même nixpkgs
+pour le noyau et ses pilotes. Les modules GLF-OS consomment les attributs
+`pkgs.glf-kernel-center`, `pkgs.glf-secureboot` et les autres sorties existantes.
+L’API `signedReleaseFile` des paquets reste inchangée.
 
-```nix
-{ config, pkgs, ... }:
-let
-  sb = pkgs.glf-kernel-center;
-in {
-  # Sections suivantes à intégrer ici.
-}
-```
-
-`glf-kernel-center` est un ensemble de paquets : ne pas l’ajouter à
-`environment.systemPackages` ni aux sorties `packages` qui exigent une dérivation.
-Les attributs individuels tels que `glf-secureboot` sont des dérivations.
-Supprimer les anciens inputs Fanatec/new-lg4ff seulement après migration de leurs
-usages vers ces références communes.
+Déployer ce consommateur après la première publication réussie ayant créé
+`publish`. Voir [docs/CI.md](docs/CI.md) pour le protocole et la rétention.
 
 ## 1.2. Deux canaux distincts
 
@@ -289,12 +260,11 @@ ce qui conserve sa version lors d’un retour arrière.
 
 ## 4. Raccordement à glf-update
 
-La publication NIX_SB marque la release commune « Latest » une
-fois tous ses fichiers téléversés. Si ce statut pointe encore vers une ancienne
-release, la correction se fait côté publication NIX_SB. Pour les postes déjà
-intégrés, il suffit ensuite de lancer `glf-update` ; aucun changement manuel de
-configuration utilisateur n’est nécessaire. Cela ne remplace pas l’épinglage du
-descripteur utilisé lors de l’évaluation Nix.
+La publication NIX_SB avance `publish` une fois les quatre archives et leurs
+métadonnées publiées puis vérifiées. Pendant un build ou en cas d’échec, l’index
+continue de désigner la publication fonctionnelle précédente. `glf-update`
+appelle le résolveur GLF-OS pour aligner automatiquement sources, artefacts et
+channels dans le lock, sans modification manuelle de la configuration utilisateur.
 
 ```nix
 environment.systemPackages = [ sb.boot-tools ];
@@ -461,7 +431,7 @@ testing portent le préfixe `testing-`. Pour les scripts CI, choisir
 `GLF_CHANNEL=current` ou `GLF_CHANNEL=testing`, et `GLF_KERNEL_VARIANT=latest`
 pour la seconde variante. Le tag commun porte le préfixe
 `secureboot-bundle-`. Les descripteurs testing sont `release-testing-default.json`
-et `release-testing-latest.json`. La rétention conserve sept releases au total.
+et `release-testing-latest.json`. La rétention conserve les publications des 168 dernières heures et la dernière fonctionnelle.
 Les anciens tags et descripteurs restent utilisables tant que leurs releases
 sont conservées ; leurs fichiers ne sont pas remplacés.
 

@@ -1,3 +1,53 @@
+# Décision du 1 janvier 2027 : index de publication et consommateur GLF-OS
+
+Cette décision remplace le suivi de GitHub Latest et la limite de sept releases.
+Le consommateur cible est le dépôt local `glf-os`, pas un autre dépôt Nix.
+
+- `main` déclenche la CI ; `publish` est une branche indépendante créée par la CI,
+  avec seulement `index.json` et une flake générée. Aucun historique de main copié.
+- Après intégration du main actuel (PR #23/#24), l’assemblage v3 et les tags
+  fondés sur les identités des archives sont conservés, avec `publication.json`.
+  L’annonce exige les quatre parcours réussis : une variante retenue après échec
+  ne peut pas faire avancer l’index, conformément à la demande. Les formats v2
+  historiques restent vérifiés. La détection réutilise un candidat indexé ou
+  retrouve une release complète non indexée pour reprendre sans nouvel upload.
+  Le nouveau résolveur ne dépend plus de GitHub Latest. L’étiquette est
+  alignée après indexation sur la sélection effective pour la compatibilité des
+  anciens glf-update ; un ancien pipeline ne peut pas la faire régresser.
+- Publication puis téléchargement et validation des douze fichiers avant toute
+  annonce. L’index associe SHA source complet, tag exact, date UTC, numéro du
+  workflow et hashes SHA-256 des fichiers. Les snapshots sont immuables.
+- Avancement Git sans force depuis le parent lu, sous verrou CI global partagé
+  avec le nettoyage. Une ancienne exécution ne remplace pas une sélection plus
+  récente ; un conflit interdit le nettoyage.
+- Toutes les publications des 168 dernières heures restent indexées, même
+  plusieurs par jour ou au même SHA source avec des channels différents. La
+  dernière fonctionnelle reste conservée au-delà. Seules les releases expirées
+  non référencées sont supprimées. Les générations locales ne sont pas touchées.
+- Une release complète déjà publique peut réparer une indexation échouée sans
+  nouvel upload. Le nettoyage est repris au passage suivant. Les brouillons
+  incomplets restent protégés et nécessitent un examen, sans écrasement automatique.
+- Le résolveur `glf-os/modules/glf-apps/glf-kernel-center/resolve.py` sélectionne
+  un snapshot exact de publish, vérifie les hashes des métadonnées et aligne
+  source, huit manifestes et channels dans son lock temporaire existant.
+  Les anciens chemins d’inputs restent des alias follows non-flake pour la
+  première mise à jour depuis un résolveur déjà installé. Leur éventuelle surcharge
+  ne change pas la publication consommée. `glf-update` conserve son automatisation. L’overlay valide aussi l’appartenance
+  à l’index et les hashes des fichiers, sans modifier l’API des paquets NIX_SB.
+
+Validation locale : suite `ci/check.sh` réussie (123 tests Python, actionlint,
+shellcheck, évaluations Nix, signatures et archive/import Nix avec clé jetable).
+Un test Git/Nix natif vérifie main avancé sans publication, maintien du lock
+précédent puis mise à jour cohérente via publish. Les 91 tests Secure Boot GLF-OS
+passent, avec évaluations Nix sans réseau. Les scénarios d’expiration, de
+publication incomplète/altérée, d’index indisponible et de conflit sont couverts.
+
+Producteur préparé sur `feat/publication-index` pour une PR vers main ;
+consommateur GLF-OS encore local. Aucune fusion, publication de production ou
+suppression d’artefacts réels effectuée dans cette passe. Fusionner/publier NIX_SB avant de
+déployer le consommateur GLF-OS. Les règles GitHub réservant publish à la CI restent
+à configurer ; elles ne sont pas appliquées par les fichiers du dépôt.
+
 # Décision du 31 décembre 2026 : migration Xbox
 
 - xone 0.6.2 est empaqueté localement dans pkgs/drivers/xone avec tag et hash fixes.

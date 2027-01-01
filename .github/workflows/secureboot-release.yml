@@ -4,7 +4,7 @@ on:
     - cron: '23 5 * * *'
   pull_request:
   push:
-    branches: ["**"]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       needed: ${{ steps.release.outputs.needed }}
+      tag: ${{ steps.release.outputs.tag }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -76,11 +77,12 @@ jobs:
   publish:
     needs: [resolve, current, testing]
     if: >-
-      always() && !cancelled() && needs.resolve.result == 'success' &&
       github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
-      github.ref_protected && vars.GLF_SIGNING_ENABLED == 'true' &&
-      needs.resolve.outputs.needed == 'true'
+      github.ref_protected && vars.GLF_SIGNING_ENABLED == 'true'
     runs-on: ubuntu-24.04
+    concurrency:
+      group: secureboot-publication
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
@@ -92,15 +94,19 @@ jobs:
           name: resolved-lock
           path: .
       - uses: actions/download-artifact@v4
+        if: needs.resolve.outputs.needed == 'true'
         with:
           pattern: signed-*-${{ github.sha }}
           merge-multiple: true
           path: dist/release/
-      - name: Conserver les dernieres archives valides des variantes en echec
+      - name: Assembler les quatre variantes au format publié
+        if: needs.resolve.outputs.needed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -m ci.assemble_release
-      - name: Publier les quatre archives dans la release Latest
+      - name: Vérifier les artefacts, annoncer sur publish puis nettoyer
         env:
           GH_TOKEN: ${{ github.token }}
+          BUILD_NEEDED: ${{ needs.resolve.outputs.needed }}
+          RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
         run: bash ci/publish-release.sh

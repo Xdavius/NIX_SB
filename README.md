@@ -3,7 +3,10 @@
 La branche par défaut **main** porte la version GLF-OS actuelle, **Rising**.
 La CI couvre deux profils. `current` suit le channel stable `main` du dépôt
 `glf-os-channels`. `testing` suit `testing-channels`. Les deux profils sont
-requis pour fusionner et publient ensemble dans une seule release GitHub « Latest ».
+requis pour fusionner et publient ensemble dans une seule release GitHub à tag unique.
+La CI annonce les publications vérifiées sur la branche indépendante **publish**.
+Son index conserve toutes les publications des 168 dernières heures ainsi que
+la dernière fonctionnelle, même plus ancienne.
 
 Ce dépôt centralise le choix du noyau nixpkgs, les définitions des drivers GLF,
 le catalogue de confiance et les outils de signature Secure Boot.
@@ -27,8 +30,9 @@ sb = pkgs.callPackage sourceNixSb {};
 ```
 
 GLF-OS conserve les révisions nixpkgs et unstable définies par `channels-glfos`.
-La sous-flake `glf-apps` référence ce dépôt avec `flake = false` et expose ses
-paquets via `callPackage`, sans consommer ses sorties de flake. La CI suit
+La sous-flake `glf-apps/glf-kernel-center` consomme l’index de `publish`,
+qui fixe ensemble la source (`flake = false`) et ses métadonnées signées. Elle
+expose les paquets via `callPackage`, sans consommer la flake de développement. La CI suit
 le socle de chacun des deux dépôts channels.
 Voir [docs/usage.md](docs/usage.md) et [integration-glfos.md](integration-glfos.md).
 

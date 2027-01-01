@@ -1,42 +1,32 @@
-"""Conserver les sept dernieres publications Secure Boot du depot."""
+"""Nettoyer uniquement les releases expirées et absentes de l'index publié."""
+from datetime import datetime, timezone
 import json
-import os
 import re
-import subprocess
-import sys
-from datetime import datetime
 
+from ci.publication_index import WINDOW, timestamp, validate_index
 
 TAG = re.compile(r'secureboot-(?:(?:current|testing)(?:-latest|-bundle)?|bundle)-[a-f0-9]{12}-[a-f0-9]{40}(?:-[a-f0-9]{64})?')
 
 
-def obsolete_releases(releases, published_tag):
-    candidates = [r for r in releases
-                  if not r['draft'] and TAG.fullmatch(r['tag_name'])]
-    if not any(r['tag_name'] == published_tag for r in candidates):
-        raise ValueError('La nouvelle release publique est absente : nettoyage refuse')
-    candidates.sort(key=lambda r: (datetime.fromisoformat(r['published_at'].replace('Z', '+00:00')),
-                                   r['id']), reverse=True)
-    # Garder la publication de ce run, meme en cas de publication concurrente.
-    keep = {published_tag}
-    for release in candidates:
-        if len(keep) < 7:
-            keep.add(release['tag_name'])
-    return [r['tag_name'] for r in candidates if r['tag_name'] not in keep]
+def obsolete_releases(releases, index, now=None):
+    validate_index(index)
+    now = now or datetime.now(timezone.utc)
+    keep = {entry['tag'] for entry in index['publications']}
+    candidates = [release for release in releases
+                  if not release['draft'] and TAG.fullmatch(release['tag_name'])]
+    if not keep <= {release['tag_name'] for release in candidates}:
+        raise ValueError('Release référencée absente ; nettoyage refusé')
+    return [release['tag_name'] for release in candidates
+            if release['tag_name'] not in keep
+            and timestamp(release['published_at']) < now - WINDOW]
 
 
-def main():
-    repo = os.environ['GITHUB_REPOSITORY']
-    result = subprocess.run(
-        ['gh', 'api', '--paginate', '--slurp', f'repos/{repo}/releases?per_page=100'],
-        check=True, capture_output=True, text=True,
-    )
-    releases = [r for page in json.loads(result.stdout) for r in page]
-    for tag in obsolete_releases(releases, sys.argv[1]):
-        print(f'Suppression de la release et du tag : {tag}', flush=True)
-        subprocess.run(['gh', 'release', 'delete', tag, '--repo', repo,
-                        '--yes', '--cleanup-tag'], check=True)
-
-
-if __name__ == '__main__':
-    main()
+def prune(repository, index, revision, now=None):
+    from ci.publish_index import gh, index_revision
+    pages = json.loads(gh('api', '--paginate', '--slurp', f'repos/{repository}/releases?per_page=100'))
+    releases = [release for page in pages for release in page]
+    for tag in obsolete_releases(releases, index, now):
+        if index_revision(repository) != revision:
+            raise ValueError('Index modifié concurremment ; nettoyage refusé')
+        print(f'Suppression de la release expirée et du tag : {tag}', flush=True)
+        gh('release', 'delete', tag, '--repo', repository, '--yes', '--cleanup-tag')

@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -140,7 +139,8 @@ class AssembleReleaseTests(unittest.TestCase):
             with patch.dict(os.environ, GITHUB_REPOSITORY='fixture/repo', GITHUB_SHA='c' * 40,
                             GITHUB_STEP_SUMMARY=str(summary)), \
                  patch('ci.assemble_release.release_channels', return_value=self.channels), \
-                 patch('ci.assemble_release.subprocess.run', side_effect=run):
+                 patch('ci.assemble_release.subprocess.run', side_effect=run), \
+                 patch('ci.publish_index.read_index', return_value=('snapshot', {'latest': self.old_tag})):
                 main()
         finally:
             os.chdir(cwd)
@@ -148,24 +148,3 @@ class AssembleReleaseTests(unittest.TestCase):
         self.assertIn('testing-latest | Archive precedente conservee', summary.read_text())
         self.assertIn('Nouvelle archive', (work / 'dist/release-notes.md').read_text())
         self.assertEqual(json.loads((self.new / 'publication.json').read_text())['variants']['testing-latest']['status'], 'retained')
-
-    @unittest.skipUnless(shutil.which('jq'), 'jq required')
-    def test_repeated_partial_publication_is_not_mutated(self):
-        self.fresh()
-        tag, _ = self.assemble()
-        work = self.root / 'work'
-        (work / 'dist').mkdir(parents=True)
-        repo = Path(__file__).resolve().parents[1]
-        (work / 'ci').symlink_to(repo / 'ci', target_is_directory=True)
-        (work / 'dist/release').symlink_to(self.new, target_is_directory=True)
-        (work / 'dist/release-notes.md').write_text('Retained testing/latest')
-        mock = work / 'gh'
-        release = {'tag_name': tag, 'draft': False,
-                   'assets': [{'name': p.name} for p in self.new.iterdir()]}
-        mock.write_text(f'#!{sys.executable}\nimport sys\nassert sys.argv[1] == "api"\nprint({json.dumps([[release]])!r})\n')
-        mock.chmod(0o755)
-        result = subprocess.run(['bash', str(repo / 'ci/publish-release.sh')], cwd=work,
-            env={**os.environ, 'GITHUB_REPOSITORY': 'fixture/repo', 'GITHUB_SHA': 'c' * 40,
-                 'PATH': str(work) + ':' + os.environ['PATH']}, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('deja publiees', result.stdout)
