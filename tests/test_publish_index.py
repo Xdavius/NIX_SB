@@ -211,19 +211,42 @@ class PublishIndexTests(unittest.TestCase):
 class GitIndexTests(unittest.TestCase):
     def test_orphan_branch_contains_only_index_and_flake(self):
         index = update_index(None, entry(1), NOW)
-        with patch.object(p, 'api', side_effect=[{'sha': 'tree'}, {'sha': 'commit'}, {}]) as api:
+        with patch.object(p, 'api', side_effect=[{'sha': 'tree'}, {'sha': 'commit'}, {}, {}]) as api:
             self.assertEqual(p.write_index('fixture/repo', None, index), 'commit')
         self.assertEqual({item['path'] for item in api.call_args_list[0].args[2]['tree']}, {'index.json', 'flake.nix'})
         self.assertNotIn('base_tree', api.call_args_list[0].args[2])
         self.assertEqual(api.call_args_list[1].args[2]['parents'], [])
-        self.assertEqual(api.call_args_list[2].args[2], {'ref': 'refs/heads/publish', 'sha': 'commit'})
+        self.assertEqual(api.call_args_list[3].args[2], {'ref': 'refs/heads/publish', 'sha': 'commit'})
 
     def test_update_is_non_forced_child_of_exact_read_revision(self):
         index = update_index(None, entry(1), NOW)
-        with patch.object(p, 'api', side_effect=[{'sha': 'tree'}, {'sha': 'new'}, {}]) as api:
+        with patch.object(p, 'api', side_effect=[{'sha': 'tree'}, {'sha': 'new'}, {}, {}]) as api:
             p.write_index('fixture/repo', 'old', index)
         self.assertEqual(api.call_args_list[1].args[2]['parents'], ['old'])
         self.assertEqual(api.call_args.args[1:], ('git/refs/heads/publish', {'sha': 'new', 'force': False}, 'PATCH'))
+
+    def test_exact_index_commit_is_validated_before_reference_update(self):
+        index = update_index(None, entry(1), NOW)
+        with patch.dict(os.environ, GITHUB_RUN_ID='42'), \
+             patch.object(p, 'api', side_effect=[{'sha': 'tree'}, {'sha': 'new'}, {}, {}]) as api:
+            p.write_index('fixture/repo', 'old', index)
+        self.assertEqual([call.args[1] for call in api.call_args_list], [
+            'git/trees', 'git/commits', 'statuses/new', 'git/refs/heads/publish'])
+        self.assertEqual(api.call_args_list[2].args[2], {
+            'state': 'success', 'context': 'publish-index-verified',
+            'description': 'Artefacts publiés et index vérifiés',
+            'target_url': 'https://github.com/fixture/repo/actions/runs/42',
+        })
+
+    def test_status_failure_never_updates_publish_reference(self):
+        index = update_index(None, entry(1), NOW)
+        with patch.object(p, 'api', side_effect=[
+            {'sha': 'tree'}, {'sha': 'new'}, subprocess.CalledProcessError(1, 'gh'),
+        ]) as api:
+            with self.assertRaises(subprocess.CalledProcessError):
+                p.write_index('fixture/repo', 'old', index)
+        self.assertEqual(api.call_count, 3)
+        self.assertFalse(any(call.args[1].startswith('git/refs') for call in api.call_args_list))
 
     def test_missing_branch_is_distinguished_from_api_failure(self):
         with patch.object(p, 'api', return_value=[]):

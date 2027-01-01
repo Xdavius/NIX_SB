@@ -1,3 +1,28 @@
+# Protection de publish — 1 janvier 2027
+
+Authentification gh rétablie par l’utilisateur. Le ruleset GitHub
+`publish-integrity` (31033380) est actif pour refs/heads/publish seulement :
+suppression et force-push interdits sans exception, même à la CI.
+
+GitHub refuse l’application intégrée Actions comme acteur de contournement sur
+ce dépôt personnel (422). Alternative préparée : statut obligatoire
+`publish-index-verified` émis par l’application GitHub Actions (15368), sur le
+SHA exact du nouveau commit d’index, avant d’avancer sa référence. Le job publish
+reçoit statuses:write uniquement ; un échec d’attestation interdit l’avancement.
+
+`publish-ci-validation` (31033428) est créé mais DÉSACTIVÉ jusqu’à la fusion de
+la PR #26 intégrant cette émission de statut. Ne pas l’activer avec l’ancien
+contrôleur. Les JSON de configuration cible sont dans .github/rulesets/.
+L’activation reste une opération GitHub, distincte du versionnement des JSON.
+
+Validation locale : ci/check.sh réussi, avec 125 tests Python, évaluations Nix,
+actionlint/shellcheck et signature/archive/import avec clé jetable.
+Test GitHub réel sur une branche/règle temporaire : commit sans statut refusé,
+et faux statut de même nom émis par jeton utilisateur refusé. Test supprimé,
+index publish inchangé. Les protections de main et des tags ne sont pas modifiées.
+Cette politique impose une approbation par Actions, pas un seul workflow :
+les personnes pouvant modifier les workflows restent dans la frontière de confiance.
+
 # Ajout hid-t150 au catalogue — 1 janvier 2027
 
 À la demande de l’utilisateur, l’ajout fait partie de la PR #26 existante.

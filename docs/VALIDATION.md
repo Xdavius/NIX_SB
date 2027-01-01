@@ -1,3 +1,19 @@
+# Protection de publish — 1 janvier 2027
+
+- Suite `ci/check.sh` réussie : 125 tests Python, actionlint, shellcheck,
+  évaluations Nix et signature/archive/import avec une clé jetable.
+- Contrôleur : statut `publish-index-verified` associé au SHA exact de l’index
+  avant avancement de la référence ; une erreur de statut interdit cet avancement.
+- API GitHub réelle : `publish-integrity` actif (31033380), suppression et
+  force-push interdits sans exception. L’index existant n’a pas été modifié.
+- Test isolé avec une branche/règle temporaire : commit sans validation refusé ;
+  succès portant le même nom, émis par un jeton utilisateur, également refusé.
+  La branche et la règle de test ont été supprimées.
+- La règle `publish-ci-validation` (31033428) est préparée mais désactivée.
+  Son activation et la vérification d’une mise à jour par la vraie CI restent
+  à effectuer après fusion de la PR #26. L’ancien contrôleur ne fournit pas
+  ce statut ; activer la règle avant sa mise à jour bloquerait les publications.
+
 # Catalogue hid-t150 — 1 janvier 2027
 
 - Réutilisation de `kernelPackages.hid-t150` ; le catalogue passe à neuf pilotes.

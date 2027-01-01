@@ -55,6 +55,15 @@ def write_index(repository, previous_revision, index):
         'message': f"Publication vérifiée : {index['latest']}",
         'tree': tree['sha'], 'parents': [previous_revision] if previous_revision else [],
     })
+    # La protection de publish exige cette validation sur le SHA exact de
+    # l'index, émise par GitHub Actions. Un échec laisse la référence intacte.
+    status = {
+        'state': 'success', 'context': 'publish-index-verified',
+        'description': 'Artefacts publiés et index vérifiés',
+    }
+    if os.environ.get('GITHUB_RUN_ID'):
+        status['target_url'] = f"https://github.com/{repository}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+    api(repository, f"statuses/{commit['sha']}", status)
     if previous_revision:
         # Le nouveau commit a exactement le parent lu : force=false refuse
         # un index concurrent. Aucun nettoyage ne suit un conflit.
