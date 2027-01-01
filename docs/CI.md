@@ -15,6 +15,7 @@ dans un `flake.lock` temporaire ; aucun rafraîchissement implicite n’a lieu p
 Le workflow `secureboot-release.yml` exécute les deux profils via `channel.yml`.
 Chaque profil vérifie et construit les variantes `default` et `latest`.
 Le statut obligatoire `validate` exige la réussite des deux profils.
+Le job `publish` dépend de `validate` : il ne démarre qu’après sa réussite.
 Sur une PR, les quatre combinaisons profil/variante passent les contrôles légers,
 sans compilation du noyau. Les builds complets sont exécutés au push sur `main` si une nouvelle release
 est nécessaire. Les commits sur `publish` ne déclenchent pas ce workflow. La signature et la publication

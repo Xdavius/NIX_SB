@@ -75,7 +75,7 @@ jobs:
         run: test "$CURRENT" = success && test "$TESTING" = success
 
   publish:
-    needs: [resolve, current, testing]
+    needs: [resolve, validate]
     if: >-
       github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
       github.ref_protected && vars.GLF_SIGNING_ENABLED == 'true'
