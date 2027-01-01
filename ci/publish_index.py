@@ -113,9 +113,15 @@ def publish(repository, commit, sequence, build_needed, lock_file=Path('flake.lo
         directory = Path('dist/release')
         tag = validate_candidate(directory, repository, commit, channels)
         files = REQUIRED_ASSETS + (('publication.json',) if (directory / 'publication.json').exists() else ())
+        notes = ['--notes', 'Quatre archives signées GLF ; initrd local. Références dans publish/index.json.']
+        if (directory / 'publication.json').exists():
+            from ci.assemble_release import release_notes
+            notes_file = Path('dist/release-notes.md')
+            notes_file.write_text(release_notes(json.loads((directory / 'publication.json').read_text())))
+            notes = ['--notes-file', str(notes_file)]
         gh('release', 'create', tag, '--repo', repository, '--target', commit,
            '--title', f'Secure Boot GLF stable et testing {commit[:12]}',
-           '--notes', 'Quatre archives signées GLF ; initrd local. Références dans publish/index.json.',
+           *notes,
            '--draft', '--latest=false', *[str(directory / name) for name in files])
         gh('release', 'edit', tag, '--repo', repository, '--draft=false', '--latest=false')
     release = api(repository, f'releases/tags/{tag}')

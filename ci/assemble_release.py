@@ -67,6 +67,15 @@ def assemble(directory, previous, repository, commit, channels, previous_tag=Non
     return tag, publication
 
 
+def release_notes(publication):
+    lines = ['## Archives Secure Boot', '', '| Variante | Resultat | Commit de l’archive |',
+             '| --- | --- | --- |']
+    for suffix, state in publication['variants'].items():
+        label = 'Nouvelle archive' if state['status'] == 'updated' else 'Archive precedente conservee (parcours CI en echec)'
+        lines.append(f"| {suffix} | {label} | {state['commit']} |")
+    return '\n'.join(lines) + '\n\nLes erreurs des builds et signatures restent visibles dans les jobs et le statut validate.\n'
+
+
 def main():
     repository = os.environ['GITHUB_REPOSITORY']
     directory = Path('dist/release')
@@ -104,12 +113,7 @@ def main():
             previous = temp
         tag, publication = assemble(directory, previous, repository, os.environ['GITHUB_SHA'],
                                     release_channels(read(Path('flake.lock'))), previous_tag)
-    lines = ['## Archives Secure Boot', '', '| Variante | Resultat | Commit de l’archive |',
-             '| --- | --- | --- |']
-    for suffix, state in publication['variants'].items():
-        label = 'Nouvelle archive' if state['status'] == 'updated' else 'Archive precedente conservee (parcours CI en echec)'
-        lines.append(f"| {suffix} | {label} | {state['commit']} |")
-    notes = '\n'.join(lines) + '\n\nLes erreurs des builds et signatures restent visibles dans les jobs et le statut validate.\n'
+    notes = release_notes(publication)
     Path('dist/release-notes.md').write_text(notes)
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as stream:
