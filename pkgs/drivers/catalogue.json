@@ -17,6 +17,9 @@
   "hid-tmff2": {
     "package": "hid-tmff2"
   },
+  "hid-t150": {
+    "package": "hid-t150"
+  },
   "v4l2loopback": {
     "path": "./v4l2loopback"
   },

@@ -1,3 +1,13 @@
+# Catalogue hid-t150 — 1 janvier 2027
+
+- Réutilisation de `kernelPackages.hid-t150` ; le catalogue passe à neuf pilotes.
+- Test Python du catalogue et `git diff --check` réussis.
+- Évaluation Nix des quatre contrats de paquets réussie avec les channels
+  actualisés : hid-t150 1.0, Linux 7.3.10 pour les variantes fixes et Linux 7.4
+  pour testing/latest. Les flags du noyau incluent kmodigest et DEPMOD=true.
+- Aucun build, signature de production, chargement de module ou test matériel
+  pendant cet ajout. L’activation du volant reste côté consommateur.
+
 # Index de publication — 1 janvier 2027
 
 - Suite légère `ci/check.sh` réussie : évaluations Nix, actionlint, shellcheck,

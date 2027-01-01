@@ -1,3 +1,17 @@
+# Ajout hid-t150 au catalogue — 1 janvier 2027
+
+À la demande de l’utilisateur, l’ajout fait partie de la PR #26 existante.
+Le catalogue compte neuf pilotes : `hid-t150` réutilise le paquet du même
+`kernelPackages` pour les quatre profils/variantes. Aucun packaging local,
+activation matérielle ou changement de GLF-OS dans cette passe.
+
+Validation : test Python du catalogue réussi ; contrats Nix des quatre combinaisons
+évalués sans compilation après actualisation du lock temporaire ignoré. Les pins
+résolus donnent hid-t150 1.0, Linux 7.3.10 pour current/default, current/latest et
+testing/default, et Linux 7.4 pour testing/latest. Les flags Kbuild reprennent
+kmodigest et DEPMOD=true. Compilation, certificats produits et test sur volant
+ne sont pas validés par cette évaluation ; aucune publication de production.
+
 # Décision du 1 janvier 2027 : index de publication et consommateur GLF-OS
 
 Cette décision remplace le suivi de GitHub Latest et la limite de sept releases.

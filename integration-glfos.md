@@ -205,6 +205,7 @@ Cet exemple sélectionne seulement Fanatec et xone. Adapter les choix de
 | Xbox Bluetooth | `sb.drivers.xpadneo` |
 | Périphériques Razer | `sb.drivers.openrazer` |
 | Thrustmaster | `sb.drivers.hid-tmff2` |
+| Thrustmaster T150 / TMX | `sb.drivers.hid-t150` |
 | Caméra virtuelle | `sb.drivers.v4l2loopback` |
 
 Installer seulement les pilotes nécessaires. `xone` 0.6.2 cohabite avec le

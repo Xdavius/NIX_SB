@@ -15,7 +15,7 @@ le catalogue de confiance et les outils de signature Secure Boot.
   les variantes `default` et `latest` séparément pour chaque profil.
 - `flake.lock` est temporaire en local et en CI. Les révisions nixpkgs
   viennent des channels GLF-OS.
-- `pkgs/drivers/catalogue.json` répertorie huit drivers approuvés, dont xone 0.6.2
+- `pkgs/drivers/catalogue.json` répertorie neuf drivers approuvés, dont xone 0.6.2
   empaqueté localement, xpadneo et openrazer.
 - `pkgs/drivers/hid-fanatecff` et `new-lg4ff` : vos définitions désormais maintenues ici.
 - `pkgs/kernel` : sélection du noyau et production de son image enrichie des certificats.
