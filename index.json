@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "latest": "secureboot-bundle-0d6e4079e367-87373f15d42576d5a04a78cbde22105355f047c4-2b6b702cfdc6c25403ee8754cb24a2d7c5db53bda557fc8898f78e0f338c8c33",
+  "publications": [
+    {
+      "commit": "87373f15d42576d5a04a78cbde22105355f047c4",
+      "tag": "secureboot-bundle-0d6e4079e367-87373f15d42576d5a04a78cbde22105355f047c4-2b6b702cfdc6c25403ee8754cb24a2d7c5db53bda557fc8898f78e0f338c8c33",
+      "sequence": 153,
+      "publishedAt": "2027-01-01T11:45:09Z",
+      "assets": {
+        "glf-secureboot-default.tar.gz": "e3523542db87581d61efc1e67998ef452fb58765a26ff69d0df29668f3ec6909",
+        "release-default.json": "807e740aedffe5a42a7467e1ae975ce4b0dee0ceed017327b951bb4fdbadee4f",
+        "build-default.json": "59615a900ac0b0dc2c01ed1786209fbe04d65f20af80e6c474cc613d5dbe863e",
+        "glf-secureboot-latest.tar.gz": "07b01ecb436088acdd71dbf8db03e0ed7aa278f1ae8ca4c10cbcc207c6397f83",
+        "release-latest.json": "db9a7828b2e32a4bd00b909dfd9443e2ab8bd50b8d672c504e9874c8b358d92f",
+        "build-latest.json": "cd5cde19af79ebbbf294fdcea713f5a3049a5a09dc4e036947001a3e5877174c",
+        "glf-secureboot-testing-default.tar.gz": "cc0a8d66fc57f892325c37396eaa6bad542b72914e48dc01229e9eebe54d630d",
+        "release-testing-default.json": "11ab47dbcf5d092e5ecd0a66040bcee0eeb767f45100a5b69c669dc7213e049f",
+        "build-testing-default.json": "81e2ba0c8dd4113e2307298aa752b7c40c04e247c1cb97d42eac2ed41382c49a",
+        "glf-secureboot-testing-latest.tar.gz": "2a7e0174a91165631792d0b5577410b1e3f9dba2028e7417a2824dab287bcc4e",
+        "release-testing-latest.json": "b0635e9d2c6b9b3d9af47cb69b8e205bea58d5fd0405abc96fe1c746c65a65cf",
+        "build-testing-latest.json": "ccf2b863e984f7c43eeafbb52b310983636943aa4d8dde830eabab42b956f0c1",
+        "publication.json": "84fce6ee1399c498511bc5d3d8ce0cf15dafc43ed6456c7be47bf2ffb3b7e87c"
+      },
+      "channels": {
+        "current": {
+          "source": "https://framagit.org/gaming-linux-fr/glf-os/channels-glfos/glf-os-channels.git",
+          "ref": "main",
+          "commit": "29df80e0a4f4cbb3fa9b634ca9f1b4195b18da65",
+          "narHash": "sha256-dSRe4elozdOPFJtuMh4Lwu/S3YzO2ZD/b0t83k/fQmk=",
+          "buildInput": "nixpkgs",
+          "nixpkgs": {
+            "rev": "a70507a5bf7d2cf17e49402ec3da4471a4d2867d",
+            "narHash": "sha256-87L3IbZXHiTMm++tTFFuX8MmiGxnsxYRj16TOZ4z6iw="
+          },
+          "nixpkgs-unstable": {
+            "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+            "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU="
+          }
+        },
+        "testing": {
+          "source": "https://framagit.org/gaming-linux-fr/glf-os/channels-glfos/testing-channels.git",
+          "ref": "main",
+          "commit": "ca85a861e0e0c6460aaaec04d88ea59c5fd89233",
+          "narHash": "sha256-dSRe4elozdOPFJtuMh4Lwu/S3YzO2ZD/b0t83k/fQmk=",
+          "buildInput": "nixpkgs",
+          "nixpkgs": {
+            "rev": "a70507a5bf7d2cf17e49402ec3da4471a4d2867d",
+            "narHash": "sha256-87L3IbZXHiTMm++tTFFuX8MmiGxnsxYRj16TOZ4z6iw="
+          },
+          "nixpkgs-unstable": {
+            "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+            "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU="
+          }
+        }
+      }
+    }
+  ]
+}
