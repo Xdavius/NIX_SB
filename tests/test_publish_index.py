@@ -77,6 +77,13 @@ class PublishIndexTests(unittest.TestCase):
         self.assertEqual(self.write.call_args.args[2]['latest'], self.fixture.tag)
         self.assertIn('publication.json', self.write.call_args.args[2]['publications'][0]['assets'])
         self.assertIn('dist/release/publication.json', self.command.call_args_list[0].args)
+        create = self.command.call_args_list[0].args
+        self.assertIn('--notes-file', create)
+        self.assertNotIn('--notes', create)
+        notes = Path(create[create.index('--notes-file') + 1]).read_text()
+        self.assertIn('| Variante | Resultat | Commit de l’archive |', notes)
+        for suffix in ('default', 'latest', 'testing-default', 'testing-latest'):
+            self.assertIn(f'| {suffix} | Nouvelle archive | {"a" * 40} |', notes)
 
     def test_existing_independent_bundle_retries_without_upload(self):
         self.independent_candidate()
