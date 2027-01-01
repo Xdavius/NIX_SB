@@ -5,7 +5,7 @@
     {
       "commit": "777101cb823145a4a70d4d04eb63ff142a654bd9",
       "tag": "secureboot-bundle-0d6e4079e367-777101cb823145a4a70d4d04eb63ff142a654bd9-862f8d84a324870092b5987c3b3d72119be9c2afcc4facb1f0e2acbd07993a2f",
-      "sequence": 160,
+      "sequence": 161,
       "publishedAt": "2027-01-01T12:28:51Z",
       "assets": {
         "glf-secureboot-default.tar.gz": "752f28c8bc6158cffdfac13017c5481f6f21189f236267263d330eda1634bf5d",
