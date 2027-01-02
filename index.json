@@ -1,7 +1,60 @@
 {
   "version": 1,
-  "latest": "secureboot-bundle-0d6e4079e367-777101cb823145a4a70d4d04eb63ff142a654bd9-862f8d84a324870092b5987c3b3d72119be9c2afcc4facb1f0e2acbd07993a2f",
+  "latest": "secureboot-bundle-0d6e4079e367-777101cb823145a4a70d4d04eb63ff142a654bd9-39fadcb3caabc7b815a8cb6eb7285ab7c0a63a69dd39ca7182caa136ee2b9cba",
   "publications": [
+    {
+      "commit": "777101cb823145a4a70d4d04eb63ff142a654bd9",
+      "tag": "secureboot-bundle-0d6e4079e367-777101cb823145a4a70d4d04eb63ff142a654bd9-39fadcb3caabc7b815a8cb6eb7285ab7c0a63a69dd39ca7182caa136ee2b9cba",
+      "sequence": 162,
+      "publishedAt": "2027-01-02T12:37:02Z",
+      "assets": {
+        "glf-secureboot-default.tar.gz": "5d658919187b980e2f79d612982d4a696135bfd26e85d50484ad84d4a8d2ee8d",
+        "release-default.json": "f849fa218cc63a669c27f21aacdf54617b88d4dd48479f8d9e6547305eaed7d9",
+        "build-default.json": "01c32578965f22e7ee3f4443731f0b29e7e514839808fa617ad353fe3542329f",
+        "glf-secureboot-latest.tar.gz": "d09e7939f40ae3a5c7488efaaac368cf5b0c608bce359a0b2ffe75eb6a5e02c5",
+        "release-latest.json": "6f482a60326659a1cb093e4025a8ca999b7ddea337be52f847c212d38a51dfe5",
+        "build-latest.json": "c2bc88d91049d8a78f33c346abbd282df4353c826fb542a5759d6012676e9c92",
+        "glf-secureboot-testing-default.tar.gz": "0242fe77eb55e317eeed8a6e987cf9249aba67118a6ba3e14e9f7e3f081ef3b8",
+        "release-testing-default.json": "402bc4ebc7d0b4f85b0d2d8158bb0778676a19323fe05025031cb0af6e95fab9",
+        "build-testing-default.json": "f16c7b2d809051c00c52105d0bcbd8805862ccfea689417a32d3c89c49974697",
+        "glf-secureboot-testing-latest.tar.gz": "69fbca4880ea527681ca75dc7ca09934ce26f29fcb86e9678c6917393484431a",
+        "release-testing-latest.json": "3d5a9d7459657429086764de50924a0ca62eb07129e1557f3d2e6788a0ea23f4",
+        "build-testing-latest.json": "74a87c44b976df493b978b55ace4822e2d350531e2d71961e5dfade0719de34d",
+        "publication.json": "4519cf851814ff90cff13318e4ed389a5e05e9e589459faf559255bf430a2498"
+      },
+      "channels": {
+        "current": {
+          "source": "https://framagit.org/gaming-linux-fr/glf-os/channels-glfos/glf-os-channels.git",
+          "ref": "main",
+          "commit": "29df80e0a4f4cbb3fa9b634ca9f1b4195b18da65",
+          "narHash": "sha256-dSRe4elozdOPFJtuMh4Lwu/S3YzO2ZD/b0t83k/fQmk=",
+          "buildInput": "nixpkgs",
+          "nixpkgs": {
+            "rev": "a70507a5bf7d2cf17e49402ec3da4471a4d2867d",
+            "narHash": "sha256-87L3IbZXHiTMm++tTFFuX8MmiGxnsxYRj16TOZ4z6iw="
+          },
+          "nixpkgs-unstable": {
+            "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+            "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU="
+          }
+        },
+        "testing": {
+          "source": "https://framagit.org/gaming-linux-fr/glf-os/channels-glfos/testing-channels.git",
+          "ref": "main",
+          "commit": "3646a13e922bab6f2d96e52e66661caa01808811",
+          "narHash": "sha256-hYHUjwVUP4Bw+GwAap8hE9z6pbcqsckMASefRRSyILA=",
+          "buildInput": "nixpkgs",
+          "nixpkgs": {
+            "rev": "6aa7b2cef3e53e8098d6f01a7dc8f54b350f4957",
+            "narHash": "sha256-HyxoX4B6qSi9OVwY6Pu7vbnonVWqjkEUvfUGelIZ3W8="
+          },
+          "nixpkgs-unstable": {
+            "rev": "08188e72276848880a783b2a36619fe3766f3173",
+            "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY="
+          }
+        }
+      }
+    },
     {
       "commit": "777101cb823145a4a70d4d04eb63ff142a654bd9",
       "tag": "secureboot-bundle-0d6e4079e367-777101cb823145a4a70d4d04eb63ff142a654bd9-862f8d84a324870092b5987c3b3d72119be9c2afcc4facb1f0e2acbd07993a2f",
